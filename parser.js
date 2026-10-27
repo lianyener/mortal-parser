@@ -485,6 +485,9 @@ function handleStatement(var1, operator, var2, script, inverse = false) {
     case 'Condition':
       statment.right = `[*Flag.Match.${val}*]`;
       break;
+    case 'GroupFlagYesNo':
+      statment.right = `[*Flag.YesNo.${val}*]`;
+      break;
     case 'Develop':
     case 'Book':
     case 'Achievement':
@@ -768,6 +771,12 @@ async function getStatGroup(fileName) {
         break;
       case 'Multiply':
         result.name = names.join('×');
+        break;
+      case 'Or':
+        result.name = `(${names.join('[*Custom.Or*]')})`;
+        break;
+      case 'And':
+        result.name = `(${names.join('[*Custom.And*]')})`;
         break;
       default:
         writeLog('warn', `Unknown StatGroup type: "${groupType}".`);

@@ -475,5 +475,25 @@
     },
     "name": "[*Label.Misc,7102*]+[*Label.Misc,7101*]+[*Label.Misc,7100*]",
     "type": "Misc"
+  },
+  "旗標_收留小梅或小竹": {
+    "rel": {
+      "Flag": [
+        "E13001",
+        "E13004"
+      ]
+    },
+    "name": "([*Label.Flag,E13001*][*Custom.Or*][*Label.Flag,E13004*])",
+    "type": "GroupFlagYesNo"
+  },
+  "條件_晚安且收留小梅": {
+    "rel": {
+      "Flag": [
+        "M40065",
+        "E13001"
+      ]
+    },
+    "name": "([*Label.Flag,M40065*][*Custom.And*][*Label.Flag,E13001*])",
+    "type": "GroupFlagYesNo"
   }
 }
