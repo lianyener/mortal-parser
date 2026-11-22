@@ -68,6 +68,7 @@
     "Add": "新增",
     "RemoveAllState": "[*Custom.Remove*]所有狀態",
     "RemoveAllSupport": "[*Custom.Remove*]所有輔助",
+    "RemoveRandomSupport": "[*Custom.Remove*][*Custom.Random*]{0}輔助",
     "BanAction": "無法動作",
     "Use": "使用",
     "Have": "存在",

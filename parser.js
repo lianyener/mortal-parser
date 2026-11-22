@@ -2518,7 +2518,7 @@ export async function parseCombat() {
             }
             // 移除所有輔助
             case 'CombatEventActionRemoveAllSupport': {
-              const text = `${getTerm('char', data._character)}[*Custom.RemoveAllSupport*]`;
+              const text = `${getTerm('char', data._character)}${data._removeAll ? '[*Custom.RemoveAllSupport*]' : `[*Custom.RemoveRandomSupport,${data._count ?? '1'}*]`}`;
               return { content: [{ form: 'effect', type: 'State', text }] };
             }
             // 設定戰鬥後接續劇本
