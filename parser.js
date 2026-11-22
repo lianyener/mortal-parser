@@ -2953,7 +2953,7 @@ export async function parseBattle() {
 
         const conditions = [];
         if (eventData._checkTriggerSecond) conditions.push(`[%[*Custom.Time*]=${eventData._triggerSecond}[*Custom.Second*]%]`);
-        if (eventData._checkCountThreshold) conditions.push(`[%[*Custom.${eventData._thresholdTeam}*][*PlayerStat.npcs*]=${eventData._countThreshold}%]`);
+        if (eventData._checkCountThreshold) conditions.push(`[%[*Custom.${eventData._thresholdTeam}*][*PlayerStat.npcs*]≤${eventData._countThreshold}%]`);
         if (eventData._checkCondition) conditions.push(await processCondition(eventData._condition, result[id].rel, id));
         
         const actionPromises = (eventData._actions ?? []).map((a) => processAction(a, result[id].rel, id));

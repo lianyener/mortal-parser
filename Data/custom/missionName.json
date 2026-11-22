@@ -4146,7 +4146,7 @@
       "ori": "S2911_01",
       "name": "小竹的煩惱",
       "ref": "小竹的煩惱",
-      "desc": "神兵帖2",
+      "desc": "神兵帖2，和神雷劍互斥",
       "keywords": "",
       "sheet": ""
     },
@@ -4162,7 +4162,7 @@
       "ori": "S2912_01",
       "name": "神雷劍",
       "ref": "神雷劍",
-      "desc": "神兵帖2",
+      "desc": "神兵帖2，和小竹的煩惱互斥",
       "keywords": "",
       "sheet": "KongtongStudy"
     },
@@ -4298,7 +4298,7 @@
       "ori": "CT_S2911_01",
       "name": "小竹的煩惱",
       "ref": "",
-      "desc": "神兵帖2",
+      "desc": "神兵帖2，和神雷劍互斥",
       "keywords": "",
       "sheet": "KongtongStudy"
     },

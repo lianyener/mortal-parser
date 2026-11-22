@@ -2,7 +2,7 @@
   "ch3_1_2_2": { "replaceFlags": { "A00001": { "108": { "target": [8], "value": "text" } } } },
   "ch3_1_7_4": { "replaceFlags": { "TC0001": { "21": { "target": [2, 3, 4], "value": "text" } }, "TC0002": { "12": { "target": [3], "value": "text" } } } },
   "ch3_3_2_1": { "replaceFlags": { "B00001": { "15": { "target": [2], "value": "text" } } } },
-  "ch5_6_6_2": { "replaceFlags": { "TC0001": { "76": { "target": [3, 4, 5, 6], "value": "text" } } } },
+  "ch5_6_6_2": { "replaceFlags": { "TC0001": { "76": { "target": [2, 3, 4, 5], "value": "text" } } } },
   "ch8_1_1_1": { "replaceFlags": { "A00001": { "133": { "target": [1, 2, 3, 4], "value": "text" } } } },
   "ch8_1_1_2": {
     "replaceFlags": {

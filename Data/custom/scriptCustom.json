@@ -99,9 +99,11 @@
     ]
   },
   "S0208_02_02": { "remark": ["(v1.0.6000.5) 後2個🔎檢定：[*Label.Flag,TC0004*]：當前版本設定可能有誤，應為檢定保護雲裳次數([*Label.Flag,TC0005*])"] },
+  "S0208_05_02": { "remark": ["(v1.0.6001.0) 🔎檢定：[*Label.Talent,9501*]：當前版本無法進入≥4分岐(會先滿足≥2條件)"] },
   "S0301_03": { "remark": ["(v1.0.6000.5) [*Label.Time,S0302_01*]：時間變數未使用，[*Label.Trigger,S0302_01*]固定為第二年九月下旬觸發"] },
   "S0703_01": { "remark": ["(v1.0.6000.5) [*Label.Mission,S0703*]：當前版本設定有誤，應為[*Label.Mission,S0703_01*]，惟此支線是否設定結束不影響遊戲"] },
   "S0703_01_01": { "remark": ["(v1.0.6000.5) [*Label.Mission,S0703*]：當前版本設定有誤，應為[*Label.Mission,S0703_01*]，惟此支線是否設定結束不影響遊戲"] },
+  "S2310_01_03": { "remark": ["(v1.0.6001.0) 🔎檢定：[*Label.Stat,literacy*]1.≥30 2.≥50：當前版本設定可能有誤，會無法進入≥50分岐"] },
   "S2321_02_01_01": { "var": { "var1": "[*Label.Script,S2321_02_02*]" } },
   "S2321_04_02_05": {
     "remark": [
@@ -116,6 +118,7 @@
   "S2901_06": { "remark": ["(v1.0.6000.5) [*Label.Flag,M00041*]+0：當前版本設定可能有誤，應為[*Label.Flag,M00041*]=0，惟後續沒有使用到故不影響"] },
   "S9906_01_03": { "remark": ["跳轉用，無劇情內容，本網站方便呈現會把大部分指向本劇本的連結轉換成跳轉後劇本"], "skip": "S9906_01_03_option" },
   "alchemy_special_01_01": { "remark": ["隨機事件在[*Label.Script,alchemy_001*]已設定"], "var": { "var1": "[*Custom.Random*][*Label.Position,Alchemy_Work_001*][*System.StoryEvent*]" } },
+  "alchemy_work_901_01":  { "remark": ["(v1.0.6001.0) [*BranchType.Switch*]：[%[*Label.Stat,total-martial-point*]%]：當前版本設定有誤，可能無法進入<120分岐(會先滿足<200的條件)"] },
   "back_02_001": { "remark": ["隨機事件在[*Label.Script,back_001*]已設定"], "var": { "var1": "[*Custom.Random*][*Label.Position,Back_Work_001*][*System.StoryEvent*]" } },
   "back_02_501": { "remark": ["隨機事件在[*Label.Script,back_001*]已設定"], "var": { "var1": "[*Custom.Random*][*Label.Position,Back_Work_001*][*System.StoryEvent*]" } },
   "back_03_001": { "remark": ["隨機事件在[*Label.Script,back_001*]已設定"], "var": { "var1": "[*Custom.Random*][*Label.Position,Back_Free_001*][*System.StoryEvent*]" } },
