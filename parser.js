@@ -330,6 +330,9 @@ function mergeRelation(targetRel, sourceRel) {
     }
     // 目標無該類別則執行拷貝
     else targetRel[category] = [...items];
+    
+    // 固定順序
+    targetRel[category].sort();
   }
   return targetRel;
 }
@@ -798,6 +801,17 @@ async function getStatGroup(fileName) {
   return result;
 }
 
+// Helper: 排序物件第一層鍵值
+function sortKeys(obj) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return obj;
+  return Object.keys(obj)
+    .sort()
+    .reduce((sorted, key) => {
+      sorted[key] = obj[key];
+      return sorted;
+    }, {});
+}
+
 // 解析用詞資料
 export async function parseTerm(doExport = true) {
   // Helper: 深層賦值
@@ -956,7 +970,7 @@ export async function parseFlag() {
   if (files.length == 0) return;
 
   // 初始化
-  const result = {};
+  let result = {};
   const regexNewLine = /[\r\n]+/g;
   const emptyFlagItem = { script: [], name: '', value: { 0: '[*Custom.False*]', 1: '[*Custom.True*]' }, desc: '' };
 
@@ -993,6 +1007,7 @@ export async function parseFlag() {
 
   // 並行處理所有檔案
   await Promise.all(files.map(process));
+  result = sortKeys(result);
   writeLog('log', '"FlagData" parsed successfully!');
 
   // 並行輸出結果
@@ -1008,7 +1023,7 @@ export async function parseMisc(doExport = true) {
   if (files.length === 0) return;
 
   // 初始化
-  const result = {};
+  let result = {};
   const ref = {};
 
   // 主要處理流程
@@ -1029,6 +1044,7 @@ export async function parseMisc(doExport = true) {
 
   // 並行處理所有檔案
   await Promise.all(files.map(process));
+  result = sortKeys(result);
   writeLog('log', '"Misc" parsed successfully!');
 
   // 輸出結果
@@ -1045,7 +1061,7 @@ export async function parseSpecial(doExport = true) {
   if (files.length === 0) return;
 
   // 初始化
-  const result = {};
+  let result = {};
   const ref = {};
 
   // 主要處理流程
@@ -1066,6 +1082,7 @@ export async function parseSpecial(doExport = true) {
 
   // 並行處理所有檔案
   await Promise.all(files.map(process));
+  result = sortKeys(result);
   writeLog('log', '"Special" parsed successfully!');
 
   // 輸出結果
@@ -1082,7 +1099,7 @@ export async function parseCombatEffect(doExport = true) {
   if (files.length === 0) return;
 
   // 初始化
-  const result = {};
+  let result = {};
   const typeMap = { 常駐: 'Resident', 倒數效果: 'Countdown', 次數: 'Count', 倒數觸發: 'CountdownTrigger' };
 
   // Helper: 處理子Effect
@@ -1140,6 +1157,7 @@ export async function parseCombatEffect(doExport = true) {
 
   // 並行處理所有檔案
   await Promise.all(files.map(process));
+  result = sortKeys(result);
   writeLog('log', '"Combat Effect" parsed successfully!');
 
   // 輸出結果
@@ -1155,7 +1173,7 @@ export async function parseTalent(doExport = true) {
   if (files.length === 0) return;
 
   // 初始化
-  const result = {};
+  let result = {};
   const ref = {};
 
   // 主要處理流程
@@ -1208,6 +1226,7 @@ export async function parseTalent(doExport = true) {
 
   // 並行處理所有檔案
   await Promise.all(files.map(process));
+  result = sortKeys(result);
   writeLog('log', '"Talent" parsed successfully!');
 
   // 輸出結果
@@ -1269,7 +1288,7 @@ export async function parseBook(doExport = true) {
   if (files.length === 0) return;
 
   // 初始化
-  const result = {};
+  let result = {};
   const ref = {};
   const typeMap = { 特殊: 'Etc', 內功: 'Internal', 拳掌: 'Fist', 刀劍: 'Sword', 暗器: 'Weapon' };
 
@@ -1368,6 +1387,7 @@ export async function parseBook(doExport = true) {
 
   // 並行處理所有檔案
   await Promise.all(files.map(process));
+  result = sortKeys(result);
   writeLog('log', '"Book" parsed successfully!');
 
   // 輸出結果
@@ -1384,7 +1404,7 @@ export async function parseEquip(doExport = true) {
   if (files.length === 0) return;
 
   // 初始化
-  const result = {};
+  let result = {};
   const ref = {};
   const typeMap = { 煉丹: 'Medi', 毒術: 'Poison', 陷阱: 'Trap', 拋射: 'Projectile', 平射: 'Dart', 防具: 'Equip', 武器: 'Melee' };
 
@@ -1499,6 +1519,7 @@ export async function parseEquip(doExport = true) {
 
   // 並行處理所有檔案
   await Promise.all(files.map(process));
+  result = sortKeys(result);
   writeLog('log', '"Equip" parsed successfully!');
 
   // 輸出結果
@@ -1517,7 +1538,7 @@ export async function parseBattleSkill(doExport = true) {
   // 初始化
   const regexCharIcon = /Sprite\/icon_(?:head|headframe)_(\w+)\.png/;
   const regexPostfix = /_\w+/;
-  const result = {};
+  let result = {};
 
   // 主要處理流程
   const process = async (file) => {
@@ -1544,6 +1565,7 @@ export async function parseBattleSkill(doExport = true) {
 
   // 並行處理所有檔案
   await Promise.all(files.map(process));
+  result = sortKeys(result);
   writeLog('log', '"BattleSkill" parsed successfully!');
 
   // 輸出結果
@@ -1559,8 +1581,8 @@ export async function parseStatGroup() {
 
   // 初始化參數
   const files = await getJsonList('StatGroupVariable');
-  const result = {};
-  const group = {};
+  let result = {};
+  let group = {};
 
   // 解析檔案流程
   const process = async (file) => {
@@ -1591,6 +1613,8 @@ export async function parseStatGroup() {
 
   // 並行執行解析
   await Promise.all(files.map(process));
+  result = sortKeys(result);
+  group = sortKeys(group);
   writeLog('log', '"StatGroupVariable" parsed successfully!');
 
   // 並行輸出結果
@@ -1606,7 +1630,7 @@ export async function parseCondition() {
   const [files] = await Promise.all([getJsonList('ConditionResultData'), loadCache(['GROUP', 'FLAG'])]);
 
   // 初始化
-  const result = {};
+  let result = {};
 
   // 主流程
   const process = async (file) => {
@@ -1626,6 +1650,7 @@ export async function parseCondition() {
 
   // 並行處理主流程
   await Promise.all(files.map(process));
+  result = sortKeys(result);
   writeLog('log', '"Condition" parsed successfully!');
 
   // 輸出結果
@@ -1641,7 +1666,7 @@ export async function parseSwitch() {
 
   // 初始化參數
   const regexNumber = /^\d+$/;
-  const result = {};
+  let result = {};
 
   // 主流程
   const process = async (file) => {
@@ -1716,6 +1741,7 @@ export async function parseSwitch() {
 
   // 並行處理主流程
   await Promise.all(files.map(process));
+  result = sortKeys(result);
   writeLog('log', '"Switch" parsed successfully!');
 
   // 輸出結果
@@ -1730,7 +1756,7 @@ export async function parseDice() {
   const [files] = await Promise.all([getJsonList('DiceResultData'), loadCache(['GROUP', 'FLAG'])]);
 
   // 初始化
-  const result = {};
+  let result = {};
 
   // 主流程
   const process = async (file) => {
@@ -1760,6 +1786,7 @@ export async function parseDice() {
 
   // 並行處理主流程
   await Promise.all(files.map(process));
+  result = sortKeys(result);
   writeLog('log', '"Dice" parsed successfully!');
 
   // 輸出結果
@@ -1813,8 +1840,8 @@ export async function parseMission() {
   ]);
 
   // 解析結果參數
-  const trigger = {};
-  const mission = {};
+  let trigger = {};
+  let mission = {};
   nameDraft.mission ??= {};
   nameDraft.trigger ??= {};
 
@@ -2055,7 +2082,11 @@ export async function parseMission() {
 
   // 並行處理主流程
   await Promise.all(freeFiles.map(processFree).concat(missionFiles.map(processMission)));
+  mission['CM_Free'].trigger.sort();
   mission['main'].trigger.unshift('CT_M0000');
+  trigger = sortKeys(trigger);
+  mission = sortKeys(mission);
+  
   writeLog('log', '"Mission" parsed successfully!');
 
   // 並行輸出結果
@@ -2150,7 +2181,7 @@ export async function parsePosition() {
   const [files, custom, nameDraft] = await Promise.all([getJsonList('PositionResultData'), getDataJson('positionCustom'), getDataJson('scriptName'), loadCache(['GROUP', 'FLAG'])]);
 
   // 初始化
-  const result = {};
+  let result = {};
 
   // 檢查檔案數量
   if (files.length != Object.keys(infoMap).length) {
@@ -2244,6 +2275,7 @@ export async function parsePosition() {
 
   // 並行處理主流程
   await Promise.all(files.map(process));
+  result = sortKeys(result);
   writeLog('log', '"Position" parsed successfully!');
 
   // 並行輸出結果
@@ -2329,8 +2361,8 @@ export async function parseCombat() {
 
   // 初始化
   const regexPct = /^(.+?)(百分比)?$/;
-  const result = {};
-  const logicResult = {};
+  let result = {};
+  let logicResult = {};
   const termMap = {
     char: { 敵方: 'Enemy', 我方: 'Player' },
     stat: { 血量: 'hp', 氣力: 'sp', 血量值: 'hp', 氣力值: 'sp', 毒藥: 'poison-value', 麻痺: 'paralysis-value' },
@@ -2717,6 +2749,8 @@ export async function parseCombat() {
 
   // 並行處理主流程
   await Promise.all(files.map(process));
+  result = sortKeys(result);
+  logicResult = sortKeys(logicResult);
   writeLog('log', '"Combat" parsed successfully!');
 
   // 並行輸出結果
@@ -2732,7 +2766,7 @@ export async function parseBattle() {
   const [files, nameDraft] = await Promise.all([getJsonList('BattleLevel'), getDataJson('battleName'), loadCache(['GROUP', 'FLAG', 'TERM'])]);
 
   // 初始化
-  const result = {};
+  let result = {};
   const cache = { npc: {}, action: {}, condition: {} };
 
   // Helper: 取得NPC資訊
@@ -2976,6 +3010,7 @@ export async function parseBattle() {
 
   // 並行處理主流程
   await Promise.all(files.map(process));
+  result = sortKeys(result);
   writeLog('log', '"Battle" parsed successfully!');
 
   // 並行輸出結果
@@ -3029,8 +3064,8 @@ export async function parseScript() {
   const positionList = ['Alchemy', 'Center', 'Back', 'Mall', 'Study', 'Forge', 'Kitchen', 'GirlRoom', 'Room', 'Door', 'Downtown', 'Fortress', 'Teashop', 'Pharmacy', 'Farm', 'Spa'];
 
   // 初始化
-  const result = {};
-  const logicResult = {};
+  let result = {};
+  let logicResult = {};
 
   // 加入額外自訂
   for (const [id, item] of Object.entries(custom) ?? []) {
@@ -4179,6 +4214,8 @@ export async function parseScript() {
 
   // 並行處理主流程
   await Promise.all(files.map(process));
+  result = sortKeys(result);
+  logicResult = sortKeys(logicResult);
   writeLog('log', '"Script" parsed successfully!');
 
   // 並行輸出結果
