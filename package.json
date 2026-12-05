@@ -32,6 +32,7 @@
     "mission": "node index.js mission",
     "free": "node index.js free",
     "combat": "node index.js combat",
+    "enemy": "node index.js enemy",
     "battle": "node index.js battle",
     "term": "node index.js term",
     "script": "node index.js script"

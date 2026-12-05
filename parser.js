@@ -19,6 +19,7 @@ const CACHE = {
   BOOK: null,
   EQUIP: null,
   SKILL: null,
+  ENEMY: null,
   FLAG: null,
   GROUP: {},
   GROUPSTAT: {},
@@ -52,6 +53,7 @@ const CACHE_FULFILL = {
   BOOK: false,
   EQUIP: false,
   SKILL: false,
+  ENEMY: false,
   FLAG: false,
   GROUP: false,
   CONDITION: false,
@@ -65,7 +67,7 @@ const CACHE_FULFILL = {
   SCRIPT: false,
   TERM: false
 };
-const REF_MAP = { CHARACTER: {}, MISC: {}, SPECIAL: {}, TALENT: {}, BOOK: {}, EQUIP: {} };
+const REF_MAP = { CHARACTER: {}, MISC: {}, SPECIAL: {}, TALENT: {}, BOOK: {}, EQUIP: {}, ENEMY: {} };
 
 // 重複使用之Regex規則
 const REGEX_UID = /(_\d+)(\.json)?$/;
@@ -108,7 +110,7 @@ const STAT_MAP = {
 const CACHE_PRIORITY = [
   ['MISC', 'SPECIAL', 'EFFECT', 'FLAG', 'TERM', 'SKILL'],
   ['TALENT'],
-  ['BOOK', 'EQUIP'],
+  ['BOOK', 'EQUIP', 'ENEMY'],
   ['GROUP'],
   ['MISSION', 'TRIGGER', 'POSITION', 'CONDITION', 'SWITCH', 'DICE', 'COMBAT', 'BATTLE'],
   ['SCRIPT']
@@ -256,6 +258,7 @@ async function loadCache(inputTypes, doUpdate = false) {
     BOOK: [executeDirectly, parseBook],
     EQUIP: [executeDirectly, parseEquip],
     EFFECT: [executeDirectly, parseCombatEffect],
+    ENEMY: [executeDirectly, parseEnemy],
     // 非強制解析
     SKILL: [executeOptionally, parseBattleSkill],
     FLAG: [executeOptionally, parseFlag],
@@ -1574,6 +1577,143 @@ export async function parseBattleSkill(doExport = true) {
   CACHE_FULFILL.SKILL = true;
 }
 
+// 解析敵人戰鬥數值 (可使用天賦Cache)
+export async function parseEnemy(doExport = true) {
+  // 取得檔案清單 (跳過 Player_ 主角設定檔)
+  const files = (await getJsonList('CombatStat')).filter((file) => file.startsWith('Enemy_')).sort();
+  if (files.length === 0) return;
+
+  // 初始化
+  let result = {};
+  const ref = {};
+  const regexEnemySeq = /^Enemy_.*?(\d+)_\d+\.json$/;
+  const balanceMap = { BOSS: 'Boss', 菁英: 'Elite', 雜魚: 'Mob' };
+
+  // 主要處理流程
+  const process = async (file) => {
+    try {
+      // 讀取資料
+      const data = await getGameJson(file, 'CombatStat');
+      if (!isValidJson(data, file)) return null;
+
+      // 擷取編號與基本ID
+      const match = file.match(regexEnemySeq);
+      if (!match) {
+        writeLog('warn', `Enemy filename "${file}" format not matched, skipped.`);
+        return null;
+      }
+      const baseId = `${data.Name}_${match[1]}`;
+
+      // 記錄天賦與關聯資料
+      const talents = [];
+      const rel = { intra: {} };
+      mergeCharacterRelation(rel.intra, data.Name);
+
+      for (const item of data.TalentItems ?? []) {
+        const key = item?.Data?._name;
+        if (!key) continue;
+        const talentId = await queryItemId(key, REF_MAP.TALENT, 'PlayerTalentData');
+        talents.push({ id: talentId, level: item.Level });
+        mergeRelation(rel.intra, { Talent: [talentId] });
+      }
+
+      // 轉換數值平衡類型
+      const balanceKey = removeUid(data.StatBalanceData?._name ?? '');
+      const balance = balanceMap[balanceKey] ?? '';
+
+      // 計算衍生戰鬥數值
+      const computed = {
+        attack: data.Sword + bankersRound(data.Stamina * 0.6) + bankersRound(data.Fist * 0.6) + data.AttackDamageAddition,
+        defence: data.Defence + bankersRound(data.Strength * 0.2) + bankersRound(data.Fist * 0.6) + data.DefenceAddition,
+        ultimate:
+          bankersRound(data.Stamina * 1.5) +
+          bankersRound(data.Disposition * 1.5) +
+          bankersRound(data.Sword * 0.75) +
+          bankersRound(data.Fist * 0.75) +
+          bankersRound(data.MartialWeapon * 0.75) +
+          bankersRound(data.Strength * 0.3),
+        attackDice: data.AttackDiceAddition,
+        weapon: bankersRound(data.MartialWeapon * 0.2) + data.WeaponDamageAddition,
+        weaponDice: bankersRound(data.MartialWeapon * 0.5) + data.WeaponDiceAddition
+      };
+
+      // 組合資料
+      const entry = {
+        name: data.Name,
+        maxHealth: data.MaxHealth,
+        maxStamina: data.MaxStamina,
+        strength: data.Strength,
+        stamina: data.Stamina,
+        dexterity: data.Dexterity,
+        talking: data.Talking,
+        disposition: data.Disposition,
+        training: data.Training,
+        karma: data.Karma,
+        behaviour: data.Behaviour,
+        sword: data.Sword,
+        fist: data.Fist,
+        martialWeapon: data.MartialWeapon,
+        internal: data.Internal,
+        poisonResist: data.PoisonResist,
+        paralyzedResist: data.ParalyzedResist,
+        weaponPoisonValue: data.WeaponPoisonValue,
+        weaponParalyzedValue: data.WeaponParalyzedValue,
+        defence: data.Defence,
+        weaponHitAddition: data.WeaponHitAddition,
+        weaponDamageAddition: data.WeaponDamageAddition,
+        weaponDiceAddition: data.WeaponDiceAddition,
+        attackDamageAddition: data.AttackDamageAddition,
+        attackDiceAddition: data.AttackDiceAddition,
+        blockDodgeAddition: data.BlockDodgeAddition,
+        blockParryAddition: data.BlockParryAddition,
+        attackParryAddition: data.AttackParryAddition,
+        ultimateDamageRate: data.UltimateDamageRate,
+        defenceAddition: data.DefenceAddition,
+        talkRate: data.TalkRate,
+        attackRate: data.AttackRate,
+        weaponRate: data.WeaponkRate,
+        ultimateRate: data.UltimateRate,
+        blockRate: data.BlockRate,
+        balance,
+        talents,
+        computed,
+        rel
+      };
+
+      return { file, baseId, entry };
+    } catch (err) {
+      writeLog('error', `Processing file "${file}" failed.`, err.stack);
+      return null;
+    }
+  };
+
+  // 並行讀取並依檔名順序寫入 (避免重複ID競爭與覆蓋)
+  const items = await Promise.all(files.map(process));
+  for (const item of items) {
+    if (!item) continue;
+
+    let id = item.baseId;
+    if (id in result) {
+      let seq = 2;
+      while (`${item.baseId}_${seq}` in result) seq++;
+      id = `${item.baseId}_${seq}`;
+      writeLog('warn', `Duplicate enemy id "${item.baseId}" for "${item.file}", renamed to "${id}".`);
+    }
+
+    result[id] = item.entry;
+    ref[removeExt(item.file)] = id;
+  }
+
+  result = sortKeys(result);
+  writeLog('log', '"Enemy" parsed successfully!');
+
+  // 輸出結果
+  if (doExport) await exportJson(result, 'enemy');
+  CACHE.ENEMY = result;
+  CACHE_FULFILL.ENEMY = true;
+  REF_MAP.ENEMY = ref;
+}
+
 // 解析屬性值變數群組
 export async function parseStatGroup() {
   // 確認前置Cache
@@ -2356,7 +2496,7 @@ export async function parseCombat() {
     getDataJson('combatCustom'),
     getDataJson('supportCustom'),
     getDataJson('combatName'),
-    loadCache(['GROUP', 'FLAG', 'TERM'])
+    loadCache(['GROUP', 'FLAG', 'TERM', 'ENEMY'])
   ]);
 
   // 初始化
@@ -2667,16 +2807,18 @@ export async function parseCombat() {
       if (!isValidJson(data, file)) return;
 
       // 讀取敵人資料
-      const enemyData = await getGameJson(data._enemyStat._name, 'CombatStat');
-      if (!isValidJson(enemyData, `${file}:${data._enemyStat._name}`)) return;
+      const enemyId = REF_MAP.ENEMY?.[data._enemyStat?._name];
+      const enemyData = CACHE.ENEMY?.[enemyId];
+      if (!isValidJson(enemyData, `${file}:${data._enemyStat?._name}`)) return;
 
       // 記錄資訊
       const id = removeUid(file);
-      const enemyName = `[*CombatCharacter.Name.${enemyData.Name}*]`;
+      const enemyName = `[*CombatCharacter.Name.${enemyData.name}*]`;
       const branch = { form: 'branch', type: 'Combat', text: '', branches: [] };
-      const combat = { enemy: enemyName, content: [branch], rel: { pre: {}, post: {}, intra: {}, to: {} }, remark: Array.from(custom?.[id]?.remark ?? [], (_, i) => `[*Combat.Remark.${id}.${i}*]`) };
-      mergeCharacterRelation(combat.rel.intra, enemyData.Name);
-      updateNameDraftItem(nameDraft, id, `${data._desc} 戰${CACHE.TERM.CHARACTER?.[enemyData.Name]}`, `[*System.Combat*]-${enemyName}`);
+      const combat = { enemy: enemyName, enemyId, content: [branch], rel: { pre: {}, post: {}, intra: {}, to: {} }, remark: Array.from(custom?.[id]?.remark ?? [], (_, i) => `[*Combat.Remark.${id}.${i}*]`) };
+      mergeRelation(combat.rel.intra, { Enemy: [enemyId] });
+      mergeCharacterRelation(combat.rel.intra, enemyData.name);
+      updateNameDraftItem(nameDraft, id, `${data._desc} 戰${CACHE.TERM.CHARACTER?.[enemyData.name]}`, `[*System.Combat*]-${enemyName}`);
 
       // 解析戰鬥中事件
       for (const item of data.Events ?? []) {
@@ -4237,7 +4379,7 @@ export async function organizeOutputData() {
   // 載入Cache
   const [free] = await Promise.all([
     getDataJson('scriptFree'),
-    loadCache(['MISC', 'SPECIAL', 'EFFECT', 'TALENT', 'FLAG', 'TERM', 'BOOK', 'EQUIP', 'GROUP', 'MISSION', 'TRIGGER', 'POSITION', 'CONDITION', 'SWITCH', 'DICE', 'COMBAT', 'BATTLE', 'SCRIPT'])
+    loadCache(['MISC', 'SPECIAL', 'EFFECT', 'TALENT', 'ENEMY', 'FLAG', 'TERM', 'BOOK', 'EQUIP', 'GROUP', 'MISSION', 'TRIGGER', 'POSITION', 'CONDITION', 'SWITCH', 'DICE', 'COMBAT', 'BATTLE', 'SCRIPT'])
   ]);
 
   // 初始化
@@ -4269,7 +4411,7 @@ export async function organizeOutputData() {
   };
 
   // 遍歷各類資料
-  const scurceCats = ['TALENT', 'EFFECT', 'BOOK', 'EQUIP', 'MISSION', 'TRIGGER', 'POSITION', 'BATTLE', 'COMBAT', 'SCRIPT'];
+  const scurceCats = ['TALENT', 'EFFECT', 'BOOK', 'EQUIP', 'ENEMY', 'MISSION', 'TRIGGER', 'POSITION', 'BATTLE', 'COMBAT', 'SCRIPT'];
   for (const sourceCat of scurceCats) {
     for (const [sourceId, data] of Object.entries(CACHE[sourceCat])) {
       // 遍歷各類關聯
@@ -4636,6 +4778,7 @@ export async function organizeOutputData() {
     'SPECIAL',
     'EFFECT',
     'TALENT',
+    'ENEMY',
     'FLAG',
     'CHARACTER',
     'END',
@@ -4958,7 +5101,7 @@ export async function parser(method) {
       await parseBattleSkill();
       break;
     case 'all':
-      await loadCache(['MISC', 'SPECIAL', 'TALENT', 'SKILL', 'FLAG', 'TERM', 'BOOK', 'EQUIP', 'GROUP', 'MISSION', 'POSITION', 'CONDITION', 'SWITCH', 'DICE', 'COMBAT', 'BATTLE', 'SCRIPT'], true);
+      await loadCache(['MISC', 'SPECIAL', 'TALENT', 'SKILL', 'ENEMY', 'FLAG', 'TERM', 'BOOK', 'EQUIP', 'GROUP', 'MISSION', 'POSITION', 'CONDITION', 'SWITCH', 'DICE', 'COMBAT', 'BATTLE', 'SCRIPT'], true);
       await organizeOutputData();
       await parseLocalization();
       break;
@@ -4988,6 +5131,9 @@ export async function parser(method) {
       break;
     case 'combat':
       await parseCombat();
+      break;
+    case 'enemy':
+      await parseEnemy();
       break;
     case 'battle':
       await parseBattle();
