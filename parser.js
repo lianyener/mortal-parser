@@ -333,7 +333,7 @@ function mergeRelation(targetRel, sourceRel) {
     }
     // 目標無該類別則執行拷貝
     else targetRel[category] = [...items];
-    
+
     // 固定順序
     targetRel[category].sort();
   }
@@ -1623,57 +1623,53 @@ export async function parseEnemy(doExport = true) {
 
       // 計算衍生戰鬥數值
       const computed = {
-        attack: data.Sword + bankersRound(data.Stamina * 0.6) + bankersRound(data.Fist * 0.6) + data.AttackDamageAddition,
-        defence: data.Defence + bankersRound(data.Strength * 0.2) + bankersRound(data.Fist * 0.6) + data.DefenceAddition,
-        ultimate:
+        'combat-attack': data.Sword + bankersRound(data.Stamina * 0.6) + bankersRound(data.Fist * 0.6) + data.AttackDamageAddition,
+        'combat-defence': data.Defence + bankersRound(data.Strength * 0.2) + bankersRound(data.Fist * 0.6) + data.DefenceAddition,
+        'combat-ultimate':
           bankersRound(data.Stamina * 1.5) +
           bankersRound(data.Disposition * 1.5) +
           bankersRound(data.Sword * 0.75) +
           bankersRound(data.Fist * 0.75) +
           bankersRound(data.MartialWeapon * 0.75) +
           bankersRound(data.Strength * 0.3),
-        attackDice: data.AttackDiceAddition,
-        weapon: bankersRound(data.MartialWeapon * 0.2) + data.WeaponDamageAddition,
-        weaponDice: bankersRound(data.MartialWeapon * 0.5) + data.WeaponDiceAddition
+        'combat-attack-dice': data.AttackDiceAddition,
+        'combat-weapon': bankersRound(data.MartialWeapon * 0.2) + data.WeaponDamageAddition,
+        'combat-weapon-dice': bankersRound(data.MartialWeapon * 0.5) + data.WeaponDiceAddition
       };
 
       // 組合資料
       const entry = {
         name: data.Name,
-        maxHealth: data.MaxHealth,
-        maxStamina: data.MaxStamina,
-        strength: data.Strength,
-        stamina: data.Stamina,
+        hp: data.MaxHealth,
+        sp: data.MaxStamina,
+        life: data.Strength,
+        'm-internal': data.Stamina,
         dexterity: data.Dexterity,
+        'm-sword': data.Sword,
+        'm-fist': data.Fist,
+        'm-projectile': data.MartialWeapon,
+        'poison-value': data.WeaponPoisonValue,
+        'paralysis-value': data.WeaponParalyzedValue,
+        'poison-resistance': data.PoisonResist,
+        'paralysis-resistance': data.ParalyzedResist,
         talking: data.Talking,
         disposition: data.Disposition,
         training: data.Training,
         karma: data.Karma,
         behaviour: data.Behaviour,
-        sword: data.Sword,
-        fist: data.Fist,
-        martialWeapon: data.MartialWeapon,
         internal: data.Internal,
-        poisonResist: data.PoisonResist,
-        paralyzedResist: data.ParalyzedResist,
-        weaponPoisonValue: data.WeaponPoisonValue,
-        weaponParalyzedValue: data.WeaponParalyzedValue,
-        defence: data.Defence,
-        weaponHitAddition: data.WeaponHitAddition,
-        weaponDamageAddition: data.WeaponDamageAddition,
-        weaponDiceAddition: data.WeaponDiceAddition,
-        attackDamageAddition: data.AttackDamageAddition,
-        attackDiceAddition: data.AttackDiceAddition,
-        blockDodgeAddition: data.BlockDodgeAddition,
-        blockParryAddition: data.BlockParryAddition,
-        attackParryAddition: data.AttackParryAddition,
-        ultimateDamageRate: data.UltimateDamageRate,
-        defenceAddition: data.DefenceAddition,
-        talkRate: data.TalkRate,
-        attackRate: data.AttackRate,
-        weaponRate: data.WeaponkRate,
-        ultimateRate: data.UltimateRate,
-        blockRate: data.BlockRate,
+        'base-defence': data.Defence,
+        'weapon-hit-addition': data.WeaponHitAddition,
+        'weapon-addition': data.WeaponDamageAddition,
+        'weapon-dice-addition': data.WeaponDiceAddition,
+        'attack-addition': data.AttackDamageAddition,
+        'attack-dice-addition': data.AttackDiceAddition,
+        'block-dodge-addition': data.BlockDodgeAddition,
+        'block-parry-addition': data.BlockParryAddition,
+        'attack-parry-addition': data.AttackParryAddition,
+        'ultimate-damage-rate': data.UltimateDamageRate,
+        'defence-addition': data.DefenceAddition,
+        actionRate: { curse: data.TalkRate, attack: data.AttackRate, weapon: data.WeaponkRate, ultimate: data.UltimateRate, block: data.BlockRate },
         balance,
         talents,
         computed,
@@ -2226,7 +2222,7 @@ export async function parseMission() {
   mission['main'].trigger.unshift('CT_M0000');
   trigger = sortKeys(trigger);
   mission = sortKeys(mission);
-  
+
   writeLog('log', '"Mission" parsed successfully!');
 
   // 並行輸出結果
@@ -2815,7 +2811,13 @@ export async function parseCombat() {
       const id = removeUid(file);
       const enemyName = `[*CombatCharacter.Name.${enemyData.name}*]`;
       const branch = { form: 'branch', type: 'Combat', text: '', branches: [] };
-      const combat = { enemy: enemyName, enemyId, content: [branch], rel: { pre: {}, post: {}, intra: {}, to: {} }, remark: Array.from(custom?.[id]?.remark ?? [], (_, i) => `[*Combat.Remark.${id}.${i}*]`) };
+      const combat = {
+        enemy: enemyName,
+        enemyId,
+        content: [branch],
+        rel: { pre: {}, post: {}, intra: {}, to: {} },
+        remark: Array.from(custom?.[id]?.remark ?? [], (_, i) => `[*Combat.Remark.${id}.${i}*]`)
+      };
       mergeRelation(combat.rel.intra, { Enemy: [enemyId] });
       mergeCharacterRelation(combat.rel.intra, enemyData.name);
       updateNameDraftItem(nameDraft, id, `${data._desc} 戰${CACHE.TERM.CHARACTER?.[enemyData.name]}`, `[*System.Combat*]-${enemyName}`);
@@ -2974,7 +2976,12 @@ export async function parseBattle() {
             // 結束戰鬥
             case 'BattleEventActionFlashGameOver': {
               const text = data._result === 'FriendWin' ? '[*Label.Flag,BattleResult_001.0*]=[*Flag.BattleResult_001.0.1*]' : '[*Label.Flag,BattleResult_001.0*]=[*Flag.BattleResult_001.0.0*]';
-              return { content: [{ form: 'effect', type: 'Flag', text }, { form: 'effect', type: 'System', text: '◎[*Custom.EndCombat*]' }] };
+              return {
+                content: [
+                  { form: 'effect', type: 'Flag', text },
+                  { form: 'effect', type: 'System', text: '◎[*Custom.EndCombat*]' }
+                ]
+              };
             }
             // 無對應
             default:
@@ -3131,14 +3138,11 @@ export async function parseBattle() {
         if (eventData._checkTriggerSecond) conditions.push(`[%[*Custom.Time*]=${eventData._triggerSecond}[*Custom.Second*]%]`);
         if (eventData._checkCountThreshold) conditions.push(`[%[*Custom.${eventData._thresholdTeam}*][*PlayerStat.npcs*]≤${eventData._countThreshold}%]`);
         if (eventData._checkCondition) conditions.push(await processCondition(eventData._condition, result[id].rel, id));
-        
+
         const actionPromises = (eventData._actions ?? []).map((a) => processAction(a, result[id].rel, id));
         const actions = await Promise.all(actionPromises);
 
-        result[id].end.unshift({
-          condition: conditions.join(convertLogic('AND')),
-          result: actions.flat().reduce((a, c) => a ? `${a}  / ${c.text}` : c.text, '')
-        });
+        result[id].end.unshift({ condition: conditions.join(convertLogic('AND')), result: actions.flat().reduce((a, c) => (a ? `${a}  / ${c.text}` : c.text), '') });
       }
 
       // 處理命名草稿
@@ -5101,7 +5105,10 @@ export async function parser(method) {
       await parseBattleSkill();
       break;
     case 'all':
-      await loadCache(['MISC', 'SPECIAL', 'TALENT', 'SKILL', 'ENEMY', 'FLAG', 'TERM', 'BOOK', 'EQUIP', 'GROUP', 'MISSION', 'POSITION', 'CONDITION', 'SWITCH', 'DICE', 'COMBAT', 'BATTLE', 'SCRIPT'], true);
+      await loadCache(
+        ['MISC', 'SPECIAL', 'TALENT', 'SKILL', 'ENEMY', 'FLAG', 'TERM', 'BOOK', 'EQUIP', 'GROUP', 'MISSION', 'POSITION', 'CONDITION', 'SWITCH', 'DICE', 'COMBAT', 'BATTLE', 'SCRIPT'],
+        true
+      );
       await organizeOutputData();
       await parseLocalization();
       break;

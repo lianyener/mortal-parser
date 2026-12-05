@@ -181,6 +181,11 @@
       "T100": "(指令變更為回應丹霞子的行動：嘴攻[才不要]/捅人[反偷襲]/備揍[好]，選擇[好]額外獲得減益[封印慣用手])"
     }
   },
+  "CombatStatBalance": {
+    "Boss": "BOSS",
+    "Elite": "菁英",
+    "Mob": "雜魚"
+  },
   "DialogType": {
     "character": "說",
     "think": "想",
@@ -360,7 +365,19 @@
     "action-count": "[*PlayerStat.action*]",
     "hp": "血量",
     "sp": "氣力",
-    "npcs": "人數"
+    "npcs": "人數",
+    "base-defence": "基礎[*PlayerStat.combat-defence*]",
+    "weapon-hit-addition": "額外暗器命中",
+    "weapon-addition": "額外暗器威力",
+    "weapon-dice-addition": "額外暗器爆發",
+    "attack-addition": "額外攻擊",
+    "defence-addition": "額外防禦",
+    "attack-dice-addition": "額外爆發",
+    "block-dodge-addition": "額外備揍迴避",
+    "block-parry-addition": "額外備揍格擋",
+    "attack-parry-addition": "額外捅人格擋",
+    "ultimate-damage-rate": "絕招傷害倍率",
+    "balance": "數值平衡"
   },
   "Position": {
     "Name": {
