@@ -19,7 +19,7 @@ const CACHE = {
   BOOK: null,
   EQUIP: null,
   SKILL: null,
-  ENEMY: null,
+  COMBATCHARACTER: null,
   FLAG: null,
   GROUP: {},
   GROUPSTAT: {},
@@ -53,7 +53,7 @@ const CACHE_FULFILL = {
   BOOK: false,
   EQUIP: false,
   SKILL: false,
-  ENEMY: false,
+  COMBATCHARACTER: false,
   FLAG: false,
   GROUP: false,
   CONDITION: false,
@@ -67,7 +67,7 @@ const CACHE_FULFILL = {
   SCRIPT: false,
   TERM: false
 };
-const REF_MAP = { CHARACTER: {}, MISC: {}, SPECIAL: {}, TALENT: {}, BOOK: {}, EQUIP: {}, ENEMY: {} };
+const REF_MAP = { CHARACTER: {}, MISC: {}, SPECIAL: {}, TALENT: {}, BOOK: {}, EQUIP: {}, COMBATCHARACTER: {} };
 
 // 重複使用之Regex規則
 const REGEX_UID = /(_\d+)(\.json)?$/;
@@ -110,7 +110,7 @@ const STAT_MAP = {
 const CACHE_PRIORITY = [
   ['MISC', 'SPECIAL', 'EFFECT', 'FLAG', 'TERM', 'SKILL'],
   ['TALENT'],
-  ['BOOK', 'EQUIP', 'ENEMY'],
+  ['BOOK', 'EQUIP', 'COMBATCHARACTER'],
   ['GROUP'],
   ['MISSION', 'TRIGGER', 'POSITION', 'CONDITION', 'SWITCH', 'DICE', 'COMBAT', 'BATTLE'],
   ['SCRIPT']
@@ -258,7 +258,7 @@ async function loadCache(inputTypes, doUpdate = false) {
     BOOK: [executeDirectly, parseBook],
     EQUIP: [executeDirectly, parseEquip],
     EFFECT: [executeDirectly, parseCombatEffect],
-    ENEMY: [executeDirectly, parseEnemy],
+    COMBATCHARACTER: [executeDirectly, parseEnemy],
     // 非強制解析
     SKILL: [executeOptionally, parseBattleSkill],
     FLAG: [executeOptionally, parseFlag],
@@ -1599,7 +1599,7 @@ export async function parseEnemy(doExport = true) {
       // 擷取編號與基本ID
       const match = file.match(regexEnemySeq);
       if (!match) {
-        writeLog('warn', `Enemy filename "${file}" format not matched, skipped.`);
+        writeLog('warn', `CombatCharacter filename "${file}" format not matched, skipped.`);
         return null;
       }
       const baseId = `${data.Name}_${match[1]}`;
@@ -1643,7 +1643,7 @@ export async function parseEnemy(doExport = true) {
         hp: data.MaxHealth,
         sp: data.MaxStamina,
         life: data.Strength,
-        'm-internal': data.Stamina,
+        stamina: data.Stamina,
         dexterity: data.Dexterity,
         'm-sword': data.Sword,
         'm-fist': data.Fist,
@@ -1688,9 +1688,9 @@ export async function parseEnemy(doExport = true) {
   for (const item of items) {
     if (!item) continue;
 
-    let id = item.baseId;
+    let id = `${item.baseId}_0`;
     if (id in result) {
-      let seq = 2;
+      let seq = 1;
       while (`${item.baseId}_${seq}` in result) seq++;
       id = `${item.baseId}_${seq}`;
       writeLog('warn', `Duplicate enemy id "${item.baseId}" for "${item.file}", renamed to "${id}".`);
@@ -1701,13 +1701,13 @@ export async function parseEnemy(doExport = true) {
   }
 
   result = sortKeys(result);
-  writeLog('log', '"Enemy" parsed successfully!');
+  writeLog('log', '"CombatCharacter" parsed successfully!');
 
   // 輸出結果
-  if (doExport) await exportJson(result, 'enemy');
-  CACHE.ENEMY = result;
-  CACHE_FULFILL.ENEMY = true;
-  REF_MAP.ENEMY = ref;
+  if (doExport) await exportJson(result, 'combatCharacter');
+  CACHE.COMBATCHARACTER = result;
+  CACHE_FULFILL.COMBATCHARACTER = true;
+  REF_MAP.COMBATCHARACTER = ref;
 }
 
 // 解析屬性值變數群組
@@ -2492,7 +2492,7 @@ export async function parseCombat() {
     getDataJson('combatCustom'),
     getDataJson('supportCustom'),
     getDataJson('combatName'),
-    loadCache(['GROUP', 'FLAG', 'TERM', 'ENEMY'])
+    loadCache(['GROUP', 'FLAG', 'TERM', 'COMBATCHARACTER'])
   ]);
 
   // 初始化
@@ -2803,8 +2803,8 @@ export async function parseCombat() {
       if (!isValidJson(data, file)) return;
 
       // 讀取敵人資料
-      const enemyId = REF_MAP.ENEMY?.[data._enemyStat?._name];
-      const enemyData = CACHE.ENEMY?.[enemyId];
+      const enemyId = REF_MAP.COMBATCHARACTER?.[data._enemyStat?._name];
+      const enemyData = CACHE.COMBATCHARACTER?.[enemyId];
       if (!isValidJson(enemyData, `${file}:${data._enemyStat?._name}`)) return;
 
       // 記錄資訊
@@ -2818,7 +2818,7 @@ export async function parseCombat() {
         rel: { pre: {}, post: {}, intra: {}, to: {} },
         remark: Array.from(custom?.[id]?.remark ?? [], (_, i) => `[*Combat.Remark.${id}.${i}*]`)
       };
-      mergeRelation(combat.rel.intra, { Enemy: [enemyId] });
+      mergeRelation(combat.rel.intra, { CombatCharacter: [enemyId] });
       mergeCharacterRelation(combat.rel.intra, enemyData.name);
       updateNameDraftItem(nameDraft, id, `${data._desc} 戰${CACHE.TERM.CHARACTER?.[enemyData.name]}`, `[*System.Combat*]-${enemyName}`);
 
@@ -4383,15 +4383,16 @@ export async function organizeOutputData() {
   // 載入Cache
   const [free] = await Promise.all([
     getDataJson('scriptFree'),
-    loadCache(['MISC', 'SPECIAL', 'EFFECT', 'TALENT', 'ENEMY', 'FLAG', 'TERM', 'BOOK', 'EQUIP', 'GROUP', 'MISSION', 'TRIGGER', 'POSITION', 'CONDITION', 'SWITCH', 'DICE', 'COMBAT', 'BATTLE', 'SCRIPT'])
+    loadCache(['MISC', 'SPECIAL', 'EFFECT', 'TALENT', 'COMBATCHARACTER', 'FLAG', 'TERM', 'BOOK', 'EQUIP', 'GROUP', 'MISSION', 'TRIGGER', 'POSITION', 'CONDITION', 'SWITCH', 'DICE', 'COMBAT', 'BATTLE', 'SCRIPT'])
   ]);
 
   // 初始化
   const regexTerm = /\[\*[\s\S]+?\*\]/g;
   const reverseType = { post: 'pre', pre: 'post', intra: 'inter', inter: 'intra', from: 'to', to: 'from' };
 
-  // Helper: 首字大寫
-  const capitalize = (str) => `${str.charAt(0).toUpperCase()}${str.slice(1).toLowerCase()}`;
+  // Helper: 類別名稱格式化
+  const catNameMap = { COMBATCHARACTER: 'CombatCharacter', GROUPSTAT: 'GroupStat' };
+  const capitalize = (str) => catNameMap[str] ?? `${str.charAt(0).toUpperCase()}${str.slice(1).toLowerCase()}`;
 
   // Helper: 加入反向關聯
   const addBackRelation = (sourceCat, sourceId, targetCat, targetId, type) => {
@@ -4415,7 +4416,7 @@ export async function organizeOutputData() {
   };
 
   // 遍歷各類資料
-  const scurceCats = ['TALENT', 'EFFECT', 'BOOK', 'EQUIP', 'ENEMY', 'MISSION', 'TRIGGER', 'POSITION', 'BATTLE', 'COMBAT', 'SCRIPT'];
+  const scurceCats = ['TALENT', 'EFFECT', 'BOOK', 'EQUIP', 'COMBATCHARACTER', 'MISSION', 'TRIGGER', 'POSITION', 'BATTLE', 'COMBAT', 'SCRIPT'];
   for (const sourceCat of scurceCats) {
     for (const [sourceId, data] of Object.entries(CACHE[sourceCat])) {
       // 遍歷各類關聯
@@ -4782,7 +4783,7 @@ export async function organizeOutputData() {
     'SPECIAL',
     'EFFECT',
     'TALENT',
-    'ENEMY',
+    'COMBATCHARACTER',
     'FLAG',
     'CHARACTER',
     'END',
@@ -5106,7 +5107,7 @@ export async function parser(method) {
       break;
     case 'all':
       await loadCache(
-        ['MISC', 'SPECIAL', 'TALENT', 'SKILL', 'ENEMY', 'FLAG', 'TERM', 'BOOK', 'EQUIP', 'GROUP', 'MISSION', 'POSITION', 'CONDITION', 'SWITCH', 'DICE', 'COMBAT', 'BATTLE', 'SCRIPT'],
+        ['MISC', 'SPECIAL', 'TALENT', 'SKILL', 'COMBATCHARACTER', 'FLAG', 'TERM', 'BOOK', 'EQUIP', 'GROUP', 'MISSION', 'POSITION', 'CONDITION', 'SWITCH', 'DICE', 'COMBAT', 'BATTLE', 'SCRIPT'],
         true
       );
       await organizeOutputData();

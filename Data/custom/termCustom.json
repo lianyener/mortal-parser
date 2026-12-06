@@ -226,6 +226,7 @@
     "Misc": "[*LabelIcon.Misc*][*Misc.Name.{0}*]",
     "Flag": "[*LabelIcon.Flag*][*Flag.{0}*]",
     "Character": "[*LabelIcon.Character*][*Character.{0}*]",
+    "CombatCharacter": "[*LabelIcon.CombatCharacter*][*CombatCharacter.Name.{0}*]",
     "Relationship": "[*LabelIcon.Relationship*][*Character.{0}*]",
     "RelationshipFlag": "[*LabelIcon.RelationshipFlag*][*Flag.{0}*]",
     "Enemy": "[*LabelIcon.Enemy*][*EnemyTeam.{0}*]",
@@ -261,6 +262,7 @@
     "Flag": "🚩",
     "GroupFlag": "🚩",
     "Character": "👤",
+    "CombatCharacter": "😈",
     "Relationship": "💕",
     "RelationshipFlag": "💕",
     "Enemy": "👥",
@@ -299,6 +301,7 @@
     "Misc": "[*Misc.Name.{0}*]",
     "Flag": "[*Flag.{0}*]",
     "Character": "[*Character.{0}*]",
+    "CombatCharacter": "[*CombatCharacter.Name.{0}*]",
     "Relationship": "[*Character.{0}*]",
     "RelationshipFlag": "[*Flag.{0}*]",
     "Enemy": "[*EnemyTeam.{0}*]",
@@ -478,6 +481,7 @@
       "Misc": "[*System.Title.Misc*]",
       "Flag": "旗標",
       "Character": "角色",
+      "CombatCharacter": "決鬥角色",
       "Relationship": "[*PlayerStat.relationship*]",
       "RelationshipFlag": "[*PlayerStat.relationship*]",
       "Enemy": "勢力",
@@ -518,7 +522,8 @@
       "BuildingCache": "索引建立中...",
       "SearchPlaceholder": "ID, 名稱, 關鍵字...",
       "NoData": "[*System.NoData*]",
-      "FilterSwitch": "僅顯示有影響勾選類別的檢定"
+      "FilterSwitch": "僅顯示有影響勾選類別的檢定",
+      "WithoutTalent": "不含技能效果，可能與遊戲內顯示有差異"
     },
     "Report": {
       "Button": "問題回報",
@@ -646,6 +651,8 @@
     "Link": "相關連結",
     "Copyright": "版權宣告",
     "GameVersion": "對應遊戲版本",
-    "ViewMore": "查看更多"
+    "ViewMore": "查看更多",
+    "OtherStat": "其他屬性",
+    "ActionRate": "行動權重"
   }
 }
