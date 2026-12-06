@@ -3142,7 +3142,7 @@ export async function parseBattle() {
         const actionPromises = (eventData._actions ?? []).map((a) => processAction(a, result[id].rel, id));
         const actions = await Promise.all(actionPromises);
 
-        result[id].end.unshift({ condition: conditions.join(convertLogic('AND')), result: actions.flat().reduce((a, c) => (a ? `${a}  / ${c.text}` : c.text), '') });
+        result[id].end.unshift({ condition: conditions.join(convertLogic('AND')), result: actions.flat().reduce((a, c) => (a ? `${a} / ${c.text}` : c.text), '') });
       }
 
       // 處理命名草稿

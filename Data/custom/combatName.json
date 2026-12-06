@@ -387,7 +387,7 @@
   "CL_1212_01": {
     "ori": "[*System.Combat*]-[*CombatCharacter.Name.hero1*]",
     "ref": "跑路 江湖少俠 戰少俠",
-    "name": "",
+    "name": "戰江湖少俠",
     "desc": "破廟密謀事件，跑路分岐",
     "keywords": ""
   },
@@ -1038,8 +1038,8 @@
   "CL_1515_01": {
     "ori": "[*System.Combat*]-[*CombatCharacter.Name.special207*]",
     "ref": "小竹之章 金烏上人 戰金烏上人",
-    "name": "",
-    "desc": "",
+    "name": "戰金烏上人",
+    "desc": "崆峒神威半雨屏小竹返場後對決金烏上人",
     "keywords": ""
   },
   "CL_1611_01": {
