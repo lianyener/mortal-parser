@@ -888,6 +888,8 @@ export async function parseTerm(doExport = true) {
           if (type == 'Title') CACHE[libraryMap[id[0]].toUpperCase()][id] = {};
         } else writeLog('warn', `"${category}/${id}" has skipped (insufficient depth).`);
         break;
+      case 'SaveTagGroup':
+      case 'SaveTag':
       case 'StatLevel':
       case 'PlayerStat':
       case 'PlayerStatDesc':
