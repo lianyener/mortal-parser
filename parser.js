@@ -2585,6 +2585,11 @@ export async function parseCombat() {
               const text = `${getTerm('char', data._character)}[*Custom.ForceAction*]:[*CombatAction.${data._mode.toLowerCase()}*]`;
               return { content: [{ form: 'effect', type: 'Action', text }] };
             }
+            // 強制空過
+            case 'CombatEventActionIdleRound': {
+              const text = `[*Custom.Both*][*Custom.IdleRound,${data._rounds}*]`;
+              return { content: [{ form: 'effect', type: 'Action', text }] };
+            }
             // 事件對話
             case 'CombatEventActionDialog': {
               const content = [{ form: 'effect', type: 'Dialog', text: '◇[*Custom.EventDialog*]' }];

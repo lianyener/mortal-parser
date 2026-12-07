@@ -33,6 +33,7 @@
     "Enemy": "敵方",
     "Player": "我方",
     "Friend": "我方",
+    "Both": "雙方",
     "Init": "初始",
     "MainMission": "主線",
     "SubMission": "支線",
@@ -136,7 +137,8 @@
     "LoadView": "載入場景",
     "Reinforcement": "援軍",
     "Cinematic": "劇院模式",
-    "CallSupport": "呼叫支援"
+    "CallSupport": "呼叫支援",
+    "IdleRound": "空過{0}回合"
   },
   "Character": {
     "playerLeft": "[*Character.player*]",
@@ -589,6 +591,7 @@
     "BattleEffect": "[*System.Battle*][*Web.Effect*]",
     "CombatEffect": "[*System.Combat*][*Web.Effect*]",
     "Evolution": "變化項目",
+    "LowerTalent": "下位技能",
     "State": "狀態",
     "NoRepeat": "不重複",
     "Plural": "疊加",
