@@ -3067,6 +3067,7 @@ export async function parseBattle() {
           { condition: '[%[*Custom.GiveUp*]%]', result: '[*Label.Flag,BattleResult_001.0*]=[*Flag.BattleResult_001.0.0*]' },
           { condition: '[%[*Custom.PlayerDie*]%]', result: '[*Custom.BattleDie*]' }
         ],
+        content: [],
         rel: { pre: {}, to: {} }
       };
 
@@ -3136,6 +3137,7 @@ export async function parseBattle() {
       }
 
       // 事件
+      const branch = { form: 'branch', type: 'Battle', text: '', branches: [] };
       for (const item of data._events ?? []) {
         // 事件資料
         const eventData = await getGameJson(item._name, 'BattleEventData');
@@ -3149,8 +3151,12 @@ export async function parseBattle() {
         const actionPromises = (eventData._actions ?? []).map((a) => processAction(a, result[id].rel, id));
         const actions = await Promise.all(actionPromises);
 
-        result[id].end.unshift({ condition: conditions.join(convertLogic('AND')), result: actions.flat().reduce((a, c) => (a ? `${a} / ${c.text}` : c.text), '') });
+        if (conditions.length > 0) {
+          const text = conditions.join(convertLogic('AND'));
+          branch.branches.push({ index: 0, text, content: actions.flat() });
+        }
       }
+      if (branch.branches.length > 0) result[id].content.push(branch);
 
       // 處理命名草稿
       const friendsName = friends.map((f) => CACHE.TERM.TEAM?.[f.id]).join('+');
