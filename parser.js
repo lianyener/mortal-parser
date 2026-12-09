@@ -1,7 +1,4 @@
-import { writeFile } from 'fs/promises';
-import { readdir } from 'fs/promises';
-import { readFile } from 'fs/promises';
-import { mkdir } from 'fs/promises';
+import { writeFile, readdir, readFile, mkdir } from 'fs/promises';
 import luaparse from 'luaparse';
 import path from 'path';
 import * as OpenCC from 'opencc-js';
@@ -30,7 +27,6 @@ const CACHE = {
   TRIGGER: null,
   COMBAT: null,
   COMBAT_FULL: null,
-  COMBAT_INDEX: {},
   BATTLE: null,
   POSITION: null,
   SCRIPT: null,
@@ -115,6 +111,8 @@ const CACHE_PRIORITY = [
   ['SCRIPT']
 ];
 
+const LOG_STATS = { warn: 0, error: 0 };
+
 // Helper: 格式化Log
 function writeLog(level, msg, errMsg = null) {
   switch (level) {
@@ -125,9 +123,11 @@ function writeLog(level, msg, errMsg = null) {
       console.log(msg);
       break;
     case 'warn':
+      LOG_STATS.warn++;
       console.warn(`\u001b[1;33m${msg}\u001b[0m`);
       break;
     case 'error':
+      LOG_STATS.error++;
       console.error(`\u001b[1;31m${msg}\u001b[0m`, errMsg ? `\n${errMsg}` : '');
       break;
   }
@@ -147,7 +147,7 @@ function removeExt(fileName) {
 async function getJsonList(dir) {
   try {
     const files = await readdir(path.join(GAME_PATH, 'ExportData', dir));
-    const jsons = files.filter((file) => path.extname(file).toLowerCase() == '.json');
+    const jsons = files.filter((file) => path.extname(file).toLowerCase() === '.json');
 
     if (jsons.length === 0) {
       writeLog('warn', `No json files found with the folder "${dir}".`);
@@ -170,9 +170,40 @@ async function loadJson(filePath, errMsg = true) {
   }
 }
 
+// 記憶體快取：遊戲原始 JSON（Promise 層級，避免並發重複讀檔與 JSON.parse）與已建立目錄
+const GAME_JSON_CACHE = new Map();
+const CREATED_DIRS = new Map();
+const IO_CONCURRENCY = 64;
+
+// Helper: 有限並發執行器（保持回傳順序與 Promise.all 一致）
+async function mapWithConcurrency(items, worker, limit = IO_CONCURRENCY) {
+  const results = new Array(items.length);
+  let index = 0;
+  const runner = async () => {
+    while (index < items.length) {
+      const current = index++;
+      results[current] = await worker(items[current], current);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, runner));
+  return results;
+}
+
 // Helper: 讀取遊戲輸出Json檔案
 async function getGameJson(fileName, dir) {
-  return await loadJson(path.join(GAME_PATH, 'ExportData', dir, `${removeExt(fileName)}.json`));
+  const cleanName = removeExt(fileName);
+  const filePath = path.join(GAME_PATH, 'ExportData', dir, `${cleanName}.json`);
+  // 跳過大型 Localizations 檔案快取，避免長期佔用記憶體
+  if (dir.startsWith('..')) {
+    return await loadJson(filePath);
+  }
+  const cacheKey = `${dir}/${cleanName}`;
+  let promise = GAME_JSON_CACHE.get(cacheKey);
+  if (!promise) {
+    promise = loadJson(filePath);
+    GAME_JSON_CACHE.set(cacheKey, promise);
+  }
+  return await promise;
 }
 
 // Helper: 讀取自訂資料Json檔案
@@ -180,14 +211,18 @@ async function getDataJson(fileName, dir = 'custom', nullable = true) {
   return (await loadJson(path.join(DATA_PATH, dir, `${fileName}.json`), !nullable)) ?? (nullable ? {} : null);
 }
 
-// Helper: 建立缺少的資料夾
+// Helper: 建立缺少的資料夾（快取已建立路徑避免重複 mkdir syscall）
 async function createFolder(dir) {
   const dirPath = path.join(DATA_PATH, dir);
-  try {
-    await mkdir(dirPath, { recursive: true });
-  } catch (err) {
-    writeLog('error', `Creating folder "${dir}" failed.`, err.message);
+  let promise = CREATED_DIRS.get(dirPath);
+  if (!promise) {
+    promise = mkdir(dirPath, { recursive: true }).catch((err) => {
+      CREATED_DIRS.delete(dirPath);
+      writeLog('error', `Creating folder "${dir}" failed.`, err.message);
+    });
+    CREATED_DIRS.set(dirPath, promise);
   }
+  return await promise;
 }
 
 // Helper: 輸出Json檔案
@@ -195,7 +230,7 @@ async function exportJson(data, fileName, dir = '', minify = false, log = true) 
   const filePath = path.join(DATA_PATH, dir, `${fileName}.json`);
   try {
     await createFolder(dir);
-    await writeFile(filePath, JSON.stringify(data, null, minify ? 0 : 2));
+    await writeFile(filePath, minify ? JSON.stringify(data) : JSON.stringify(data, null, 2));
     if (log) writeLog('info', `"${fileName}" exported successfully!`);
   } catch (err) {
     writeLog('error', `"${fileName}" exported failed.`, err.message);
@@ -313,7 +348,7 @@ function extractMainCharacter(charId, convertAlias = true) {
   // 檢查是否為主要角色
   if (REGEX_CHAR_MAJOR.test(charId)) {
     // 特例處理
-    if (charId == 'big_trainee_girl_1') {
+    if (charId === 'big_trainee_girl_1') {
       if (convertAlias) return 'dio1';
       return undefined;
     }
@@ -336,21 +371,47 @@ function extractMainCharacter(charId, convertAlias = true) {
   else return undefined;
 }
 
+// 針對大型關聯陣列建立 Set 索引以加速去重，並追蹤已排序陣列以避免重複排序
+const REL_SET_CACHE = new WeakMap();
+const REL_SORTED_CACHE = new WeakSet();
+
 // Helper: 合併關聯屬性
 function mergeRelation(targetRel, sourceRel) {
+  if (!sourceRel) return targetRel;
   // 遍歷來源
-  for (const [category, items] of Object.entries(sourceRel ?? {})) {
+  for (const [category, items] of Object.entries(sourceRel)) {
+    const target = targetRel[category];
     // 目標已有該類別則執行合併
-    if (targetRel[category]) {
+    if (target) {
+      let targetSet = REL_SET_CACHE.get(target);
+      if (!targetSet && target.length >= 8) {
+        targetSet = new Set(target);
+        REL_SET_CACHE.set(target, targetSet);
+      }
+      let added = false;
       for (const item of items) {
-        if (!targetRel[category].includes(item)) targetRel[category].push(item);
+        if (targetSet) {
+          if (!targetSet.has(item)) {
+            targetSet.add(item);
+            target.push(item);
+            added = true;
+          }
+        } else if (!target.includes(item)) {
+          target.push(item);
+          added = true;
+        }
+      }
+      if (added || !REL_SORTED_CACHE.has(target)) {
+        if (target.length > 1) target.sort();
+        REL_SORTED_CACHE.add(target);
       }
     }
     // 目標無該類別則執行拷貝
-    else targetRel[category] = [...items];
-
-    // 固定順序
-    targetRel[category].sort();
+    else {
+      const copied = items.length > 1 ? [...items].sort() : [...items];
+      REL_SORTED_CACHE.add(copied);
+      targetRel[category] = copied;
+    }
   }
   return targetRel;
 }
@@ -385,23 +446,23 @@ function convertLogic(operator, inverse = false) {
 }
 
 // Helper: 計算機率
-function calcProbability(statment) {
+function calcProbability(statement) {
   // 例外處理
   const setError = () => {
-    if (statment.left.includes('~')) statment.left = `[*Custom.Random*]${statment.left}`;
+    if (statement.left.includes('~')) statement.left = `[*Custom.Random*]${statement.left}`;
   };
 
   // 解析範圍
-  const parts = statment.left.split('~').map((s) => parseInt(s.trim(), 10));
+  const parts = statement.left.split('~').map((s) => parseInt(s.trim(), 10));
   if (parts.length !== 2 || isNaN(parts[0]) || isNaN(parts[1])) {
-    writeLog('warn', `Invalid range format "${statment.left}".`);
+    writeLog('warn', `Invalid range format "${statement.left}".`);
     return setError();
   }
 
   // 解析計算用數值
   const min = Math.min(parts[0], parts[1]);
   const max = Math.max(parts[0], parts[1]);
-  const target = parseInt(statment.right, 10);
+  const target = parseInt(statement.right, 10);
   const total = max - min + 1;
 
   // 無法計算
@@ -409,7 +470,7 @@ function calcProbability(statment) {
 
   // 計算符合條件的數量
   let count = 0;
-  switch (statment.symbol) {
+  switch (statement.symbol) {
     case '≤':
     case '<=':
       count = Math.min(max, target) - min + 1;
@@ -429,36 +490,35 @@ function calcProbability(statment) {
       count = target >= min && target <= max ? 1 : 0;
       break;
     default:
-      writeLog('warn', `Unknown operator "${statment.symbol}".`);
+      writeLog('warn', `Unknown operator "${statement.symbol}".`);
       return setError();
   }
 
   // 修正範圍外數值並回存
-  statment.left = '[*Custom.Probability*]';
-  statment.right = `${Math.min(100, Math.round((Math.max(0, count) / total) * 100))}%`;
-  statment.symbol = ':';
+  statement.left = '[*Custom.Probability*]';
+  statement.right = `${Math.min(100, Math.round((Math.max(0, count) / total) * 100))}%`;
+  statement.symbol = ':';
 }
 
 // Helper: 格式化旗標設定
 function handleFlagStatement(flagId, val, script, symbol = '=', isEffect = false) {
   // 初始化變數
-  const statment = { left: `[*Label.Flag,${flagId}.0*]`, right: val, symbol, brackets: { left: '[%', right: '%]' } };
+  const statement = { left: `[*Label.Flag,${flagId}.0*]`, right: val, symbol, brackets: { left: '[%', right: '%]' } };
 
   // Helper: 調整旗標格式
   const formatFlag = (flagItem, index) => {
     const type = flagItem.type ?? '';
-    statment.left = `[*Label.${type}Flag,${flagId}.${index}*]`;
+    statement.left = `[*Label.${type}Flag,${flagId}.${index}*]`;
 
     // 效果不加括號
-    if (isEffect) statment.brackets = { left: '', right: '' };
+    if (isEffect) statement.brackets = { left: '', right: '' };
 
     // 判斷旗標是否設定對應值
     if (flagItem?.value?.[val]) {
-      statment.right = `[*Flag.${flagId}.${index}.${val}*]`;
+      statement.right = `[*Flag.${flagId}.${index}.${val}*]`;
 
       // 對應遊戲中幾個在Flag預設為0時把Flag=1寫成Flag+1的狀況
-      if (symbol == '+' && val == 1) statment.symbol = '=';
-      if (symbol == '+' && val == -1) statment.symbol = '=';
+      if (symbol === '+' && (val === 1 || val === '1' || val === -1 || val === '-1')) statement.symbol = '=';
     }
   };
 
@@ -479,16 +539,16 @@ function handleFlagStatement(flagId, val, script, symbol = '=', isEffect = false
     }
     // 劇本特殊設定未確認標記
     else if (flagItems.length > 1) {
-      statment.left = `[*Flag.${flagId}.X*]`;
-      statment.right = `[*Flag.${flagId}.X.${val}*]`;
+      statement.left = `[*Flag.${flagId}.X*]`;
+      statement.right = `[*Flag.${flagId}.X.${val}*]`;
     }
   } else {
     writeLog('warn', `Flag "${flagId}" in script "${script ?? 'none'}" data not found.`);
   }
 
   // 回傳內容
-  statment.text = `${statment.brackets.left}${statment.left}${statment.symbol}${statment.right}${statment.brackets.right}`;
-  return statment;
+  statement.text = `${statement.brackets.left}${statement.left}${statement.symbol}${statement.right}${statement.brackets.right}`;
+  return statement;
 }
 
 // Helper: 組合判斷式
@@ -496,56 +556,59 @@ function handleStatement(var1, operator, var2, script, inverse = false) {
   // 初始化變數
   const val = var2?.name ?? var2;
   const symbol = convertComparison(operator, inverse);
-  let statment = { left: var1.name, right: val, symbol, brackets: { left: '[%', right: '%]' }, rel: {} };
+  let statement = { left: var1.name, right: val, symbol, brackets: { left: '[%', right: '%]' }, rel: {} };
 
   // 特殊格式判斷
   switch (var1.type) {
     case 'Random':
-      calcProbability(statment);
+      calcProbability(statement);
       break;
     case 'Condition':
-      statment.right = `[*Flag.Match.${val}*]`;
+      statement.right = `[*Flag.Match.${val}*]`;
       break;
     case 'GroupFlagYesNo':
-      statment.right = `[*Flag.YesNo.${val}*]`;
+      statement.right = `[*Flag.YesNo.${val}*]`;
       break;
     case 'Develop':
     case 'Book':
-    case 'Achievement':
-      if ((['≥', '='].includes(symbol) && val == 1) || (symbol == '>' && val == 0)) {
-        statment.symbol = '=';
-        statment.right = `[*Flag.Own.1*]`;
-      } else if ((['≤', '='].includes(symbol) && val == 0) || (symbol == '<' && val == 1)) {
-        statment.symbol = '=';
-        statment.right = `[*Flag.Own.0*]`;
+    case 'Achievement': {
+      const isOne = val === 1 || val === '1';
+      const isZero = val === 0 || val === '0';
+      if ((['≥', '='].includes(symbol) && isOne) || (symbol === '>' && isZero)) {
+        statement.symbol = '=';
+        statement.right = `[*Flag.Own.1*]`;
+      } else if ((['≤', '='].includes(symbol) && isZero) || (symbol === '<' && isOne)) {
+        statement.symbol = '=';
+        statement.right = `[*Flag.Own.0*]`;
       }
       break;
+    }
     case 'Flag':
-      statment = handleFlagStatement(var1?.flag, val, script, symbol);
-      statment.rel = {};
+      statement = handleFlagStatement(var1?.flag, val, script, symbol);
+      statement.rel = {};
       break;
     case 'PlayerStat':
       // 判斷屬性值是否為心上人
-      if (var1.name == '[*Label.Stat,lover*]') {
-        statment.right = `[*PlayerInfo.Lover.${val}*]`;
+      if (var1.name === '[*Label.Stat,lover*]') {
+        statement.right = `[*PlayerInfo.Lover.${val}*]`;
 
         // 增加關聯角色
         const loverId = LOVER_MAP[val];
         if (loverId) {
-          statment.right = `[*Label.Character,${loverId}*]`;
-          mergeRelation(statment.rel, { Character: [loverId] });
+          statement.right = `[*Label.Character,${loverId}*]`;
+          mergeRelation(statement.rel, { Character: [loverId] });
         }
       }
       break;
   }
 
   // 合併關聯資料
-  mergeRelation(statment.rel, var1.rel);
-  mergeRelation(statment.rel, var2?.rel ?? {});
+  mergeRelation(statement.rel, var1.rel);
+  mergeRelation(statement.rel, var2?.rel ?? {});
 
   // 回傳內容
-  statment.text = `${statment.brackets.left}${statment.left}${statment.symbol}${statment.right}${statment.brackets.right}`;
-  return statment;
+  statement.text = `${statement.brackets.left}${statement.left}${statement.symbol}${statement.right}${statement.brackets.right}`;
+  return statement;
 }
 
 // Helper: 組合條件式
@@ -561,9 +624,9 @@ async function getCondition(conditionData, name, inverse = false) {
     for (const subItem of item._items ?? []) {
       const var1 = await getStatGroup(subItem._value1._name);
       const var2 = await getStatGroup(subItem._value2._name);
-      const statment = handleStatement(var1, subItem._compareOp, var2, null, inverse);
-      rule.push(statment.text);
-      mergeRelation(rel, statment.rel);
+      const statement = handleStatement(var1, subItem._compareOp, var2, null, inverse);
+      rule.push(statement.text);
+      mergeRelation(rel, statement.rel);
     }
 
     if (rule.length > 0) {
@@ -641,6 +704,10 @@ function toKebab(str) {
   return str.replace(REGEX_CAMEL_KEBAB, '$1-$2').replace(REGEX_UNDERSCORE, '-').toLowerCase();
 }
 
+// 進行中的 Stat / StatGroup 解析 Promise，防止並發重複計算
+const INFLIGHT_STAT = new Map();
+const INFLIGHT_GROUP = new Map();
+
 // 取得屬性值變數
 async function getStat(statItem) {
   // 判斷類別並取得鍵值
@@ -648,10 +715,13 @@ async function getStat(statItem) {
   const key = getStatKey(type, statItem);
   const statId = key ? `${type}:${key}` : null;
 
-  // 取得Cache或解析內容
-  const result =
-    CACHE.STAT[statId] ??
-    (await (async () => {
+  if (statId) {
+    if (CACHE.STAT[statId]) return CACHE.STAT[statId];
+    if (INFLIGHT_STAT.has(statId)) return await INFLIGHT_STAT.get(statId);
+  }
+
+  // 解析內容
+  const promise = (async () => {
       try {
         switch (type) {
           case '好感度': {
@@ -749,74 +819,91 @@ async function getStat(statItem) {
         writeLog('error', `Parsing statVar type "${type}" failed.`, err.stack);
         return { name: `Error(${type})`, type: 'Error' };
       }
-    })());
+    })();
 
-  // 回存Cache並回傳
-  if (statId) CACHE.STAT[statId] ??= result;
-  return result;
+  if (statId) {
+    INFLIGHT_STAT.set(statId, promise);
+  }
+  try {
+    const result = await promise;
+    if (statId) CACHE.STAT[statId] ??= result;
+    return result;
+  } finally {
+    if (statId) INFLIGHT_STAT.delete(statId);
+  }
 }
 
 // 取得屬性值變數群組
 async function getStatGroup(fileName) {
-  // 判斷是否有Cache
+  // 判斷是否有Cache或進行中的解析
   const groupId = removeUid(fileName);
   if (CACHE.GROUP[groupId]) return CACHE.GROUP[groupId];
+  if (INFLIGHT_GROUP.has(groupId)) return await INFLIGHT_GROUP.get(groupId);
 
-  // 讀取屬性值變數群組資料
-  const data = await getGameJson(fileName, 'StatGroupVariable');
-  if (!isValidJson(data, groupId)) return { name: `Error(${groupId})`, type: 'Error' };
+  const promise = (async () => {
+    // 讀取屬性值變數群組資料
+    const data = await getGameJson(fileName, 'StatGroupVariable');
+    if (!isValidJson(data, groupId)) return { name: `Error(${groupId})`, type: 'Error' };
 
-  // 初始化並記錄屬性值變數群組資料
-  const groupType = data._groupType;
-  const stats = [];
-  const names = [];
-  const result = { rel: {} };
+    // 初始化並記錄屬性值變數群組資料
+    const groupType = data._groupType;
+    const stats = [];
+    const names = [];
+    const result = { rel: {} };
 
-  // 取得屬性值資料
-  for (const value of data._value) {
-    const stat = await getStat(value);
-    stats.push(stat);
-    names.push(stat.name);
-    mergeRelation(result.rel, stat.rel);
-  }
-
-  // 判斷是否為群組
-  if (names.length > 1) {
-    switch (groupType) {
-      case 'Sum':
-        result.name = names.join('+');
-        break;
-      case 'Max':
-      case 'Min':
-        result.name = `[*Custom.${groupType}*](${names.join(',')})`;
-        break;
-      case 'Multiply':
-        result.name = names.join('×');
-        break;
-      case 'Or':
-        result.name = `(${names.join('[*Custom.Or*]')})`;
-        break;
-      case 'And':
-        result.name = `(${names.join('[*Custom.And*]')})`;
-        break;
-      default:
-        writeLog('warn', `Unknown StatGroup type: "${groupType}".`);
-        result.name = names.join(',');
+    // 取得屬性值資料
+    for (const value of data._value) {
+      const stat = await getStat(value);
+      stats.push(stat);
+      names.push(stat.name);
+      mergeRelation(result.rel, stat.rel);
     }
-    result.type = 'Group';
-  } else if (names.length == 1) {
-    result.name = names[0];
-    result.type = stats[0].type;
-    const flag = stats[0]?.flag;
-    if (flag) result.flag = flag;
-  } else {
-    writeLog('warn', `"${groupId}" skipped (empty group).`);
-    return { name: `Error(${groupId})`, type: 'Error', rel: {} };
-  }
 
-  // 儲存內容並回傳
-  CACHE.GROUP[groupId] ??= result;
-  return result;
+    // 判斷是否為群組
+    if (names.length > 1) {
+      switch (groupType) {
+        case 'Sum':
+          result.name = names.join('+');
+          break;
+        case 'Max':
+        case 'Min':
+          result.name = `[*Custom.${groupType}*](${names.join(',')})`;
+          break;
+        case 'Multiply':
+          result.name = names.join('×');
+          break;
+        case 'Or':
+          result.name = `(${names.join('[*Custom.Or*]')})`;
+          break;
+        case 'And':
+          result.name = `(${names.join('[*Custom.And*]')})`;
+          break;
+        default:
+          writeLog('warn', `Unknown StatGroup type: "${groupType}".`);
+          result.name = names.join(',');
+      }
+      result.type = 'Group';
+    } else if (names.length === 1) {
+      result.name = names[0];
+      result.type = stats[0].type;
+      const flag = stats[0]?.flag;
+      if (flag) result.flag = flag;
+    } else {
+      writeLog('warn', `"${groupId}" skipped (empty group).`);
+      return { name: `Error(${groupId})`, type: 'Error', rel: {} };
+    }
+
+    // 儲存內容並回傳
+    CACHE.GROUP[groupId] ??= result;
+    return result;
+  })();
+
+  INFLIGHT_GROUP.set(groupId, promise);
+  try {
+    return await promise;
+  } finally {
+    INFLIGHT_GROUP.delete(groupId);
+  }
 }
 
 // Helper: 排序物件第一層鍵值
@@ -894,13 +981,13 @@ export async function parseTerm(doExport = true) {
       case 'CombatSkill':
         if (keys.length >= 3) {
           safeAssign(term, [category, type, id], val);
-          if (type == 'Name') CACHE.TERM.COMBAT_SKILL[id] = val;
+          if (type === 'Name') CACHE.TERM.COMBAT_SKILL[id] = val;
         } else writeLog('warn', `"${category}/${id}" has skipped (insufficient depth).`);
         break;
       case 'Library':
         if (keys.length >= 3) {
           safeAssign(term, [category, type, id], val);
-          if (type == 'Title') {
+          if (type === 'Title') {
             const libCat = libraryMap[id[0]]?.toUpperCase();
             if (libCat) CACHE[libCat][id] = {};
             else writeLog('warn', `Unknown Library category for "${id}".`);
@@ -991,7 +1078,7 @@ export async function parseTerm(doExport = true) {
 export async function parseFlag() {
   // 讀取資料
   const [custom, files] = await Promise.all([getDataJson('flagCustom'), getJsonList('FlagData')]);
-  if (files.length == 0) return;
+  if (files.length === 0) return;
 
   // 初始化
   let result = {};
@@ -1030,7 +1117,7 @@ export async function parseFlag() {
   };
 
   // 並行處理所有檔案
-  await Promise.all(files.map(process));
+  await mapWithConcurrency(files, process);
   result = sortKeys(result);
   writeLog('log', '"FlagData" parsed successfully!');
 
@@ -1040,21 +1127,18 @@ export async function parseFlag() {
   CACHE_FULFILL.FLAG = true;
 }
 
-// 解析雜物資料
-export async function parseMisc(doExport = true) {
-  // 取得檔案清單
-  const files = await getJsonList('Misc');
+// Helper: 解析僅含 _id 與 _cost 的道具資料（雜物/寶物共用）
+async function parseCostItems({ dir, cacheKey, exportName, logLabel, doExport }) {
+  const files = await getJsonList(dir);
   if (files.length === 0) return;
 
-  // 初始化
   let result = {};
   const ref = {};
 
   // 主要處理流程
   const process = async (file) => {
     try {
-      // 讀取資料
-      const data = await getGameJson(file, 'Misc');
+      const data = await getGameJson(file, dir);
       if (!isValidJson(data, file)) return;
 
       // 記錄資料
@@ -1067,53 +1151,24 @@ export async function parseMisc(doExport = true) {
   };
 
   // 並行處理所有檔案
-  await Promise.all(files.map(process));
+  await mapWithConcurrency(files, process);
   result = sortKeys(result);
-  writeLog('log', '"Misc" parsed successfully!');
+  writeLog('log', `"${logLabel}" parsed successfully!`);
 
-  // 輸出結果
-  if (doExport) await exportJson(result, 'misc');
-  CACHE.MISC = result;
-  CACHE_FULFILL.MISC = true;
-  REF_MAP.MISC = ref;
+  if (doExport) await exportJson(result, exportName);
+  CACHE[cacheKey] = result;
+  CACHE_FULFILL[cacheKey] = true;
+  REF_MAP[cacheKey] = ref;
+}
+
+// 解析雜物資料
+export async function parseMisc(doExport = true) {
+  await parseCostItems({ dir: 'Misc', cacheKey: 'MISC', exportName: 'misc', logLabel: 'Misc', doExport });
 }
 
 // 解析寶物/貴重品資料
 export async function parseSpecial(doExport = true) {
-  // 取得檔案清單
-  const files = await getJsonList('SpecialItem');
-  if (files.length === 0) return;
-
-  // 初始化
-  let result = {};
-  const ref = {};
-
-  // 主要處理流程
-  const process = async (file) => {
-    try {
-      // 讀取資料
-      const data = await getGameJson(file, 'SpecialItem');
-      if (!isValidJson(data, file)) return;
-
-      // 記錄資料
-      const id = data._id;
-      result[id] = { cost: data._cost };
-      ref[removeExt(file)] = id;
-    } catch (err) {
-      writeLog('error', `Processing file "${file}" failed.`, err);
-    }
-  };
-
-  // 並行處理所有檔案
-  await Promise.all(files.map(process));
-  result = sortKeys(result);
-  writeLog('log', '"Special" parsed successfully!');
-
-  // 輸出結果
-  if (doExport) await exportJson(result, 'special');
-  CACHE.SPECIAL = result;
-  CACHE_FULFILL.SPECIAL = true;
-  REF_MAP.SPECIAL = ref;
+  await parseCostItems({ dir: 'SpecialItem', cacheKey: 'SPECIAL', exportName: 'special', logLabel: 'Special', doExport });
 }
 
 // 解析決鬥效果
@@ -1180,7 +1235,7 @@ export async function parseCombatEffect(doExport = true) {
   };
 
   // 並行處理所有檔案
-  await Promise.all(files.map(process));
+  await mapWithConcurrency(files, process);
   result = sortKeys(result);
   writeLog('log', '"Combat Effect" parsed successfully!');
 
@@ -1249,7 +1304,7 @@ export async function parseTalent(doExport = true) {
   };
 
   // 並行處理所有檔案
-  await Promise.all(files.map(process));
+  await mapWithConcurrency(files, process);
   result = sortKeys(result);
   writeLog('log', '"Talent" parsed successfully!');
 
@@ -1369,8 +1424,8 @@ export async function parseBook(doExport = true) {
           const rule = [];
           for (const subItem of item._itemList) {
             const stat = await getStat(subItem._stat);
-            const statment = `[%${stat.name}${convertComparison(subItem._compareOp)}${subItem._value}%]`;
-            rule.push(statment);
+            const statement = `[%${stat.name}${convertComparison(subItem._compareOp)}${subItem._value}%]`;
+            rule.push(statement);
             mergeRelation(result[id].rel.pre, stat.rel);
           }
 
@@ -1399,7 +1454,7 @@ export async function parseBook(doExport = true) {
         const stat = await getStat(statData._relationStat);
 
         // 等級資料重複紀錄，這邊跳過
-        if (stat.type == 'Talent') continue;
+        if (stat.type === 'Talent') continue;
 
         generateLevelData(result[id].levels, stat.name, statData._curve, result[id].level);
         mergeRelation(result[id].rel.post, stat.rel);
@@ -1410,7 +1465,7 @@ export async function parseBook(doExport = true) {
   };
 
   // 並行處理所有檔案
-  await Promise.all(files.map(process));
+  await mapWithConcurrency(files, process);
   result = sortKeys(result);
   writeLog('log', '"Book" parsed successfully!');
 
@@ -1486,26 +1541,20 @@ export async function parseEquip(doExport = true) {
       }
 
       // 記錄影響
-      for (const relItem of data._combatRelationItem ?? []) {
-        const relFile1 = relItem._statConvert[0]._name;
-        const relData1 = await getGameJson(relFile1, 'UpgradeItemStatConvertData');
-        if (!isValidJson(relData1, relFile1)) continue;
+      const processRelationItems = async (items, field) => {
+        for (const relItem of items ?? []) {
+          const relFile1 = relItem._statConvert[0]._name;
+          const relData1 = await getGameJson(relFile1, 'UpgradeItemStatConvertData');
+          if (!isValidJson(relData1, relFile1)) continue;
 
-        const relFile2 = relItem._statConvert?.[1]?._name;
-        const relData2 = relFile2 ? await getGameJson(relFile2, 'UpgradeItemStatConvertData') : null;
+          const relFile2 = relItem._statConvert?.[1]?._name;
+          const relData2 = relFile2 ? await getGameJson(relFile2, 'UpgradeItemStatConvertData') : null;
 
-        generateLevelData(result[id].levels, 'combat', relItem._descKey, relData1._curve, relData2?._curve, result[id].level);
-      }
-      for (const relItem of data._battleRelationItem ?? []) {
-        const relFile1 = relItem._statConvert[0]._name;
-        const relData1 = await getGameJson(relFile1, 'UpgradeItemStatConvertData');
-        if (!isValidJson(relData1, relFile1)) continue;
-
-        const relFile2 = relItem._statConvert?.[1]?._name;
-        const relData2 = relFile2 ? await getGameJson(relFile2, 'UpgradeItemStatConvertData') : null;
-
-        generateLevelData(result[id].levels, 'battle', relItem._descKey, relData1._curve, relData2?._curve, result[id].level);
-      }
+          generateLevelData(result[id].levels, field, relItem._descKey, relData1._curve, relData2?._curve, result[id].level);
+        }
+      };
+      await processRelationItems(data._combatRelationItem, 'combat');
+      await processRelationItems(data._battleRelationItem, 'battle');
 
       // 記錄生成雜物
       for (const item of data._itemModify ?? []) {
@@ -1542,7 +1591,7 @@ export async function parseEquip(doExport = true) {
   };
 
   // 並行處理所有檔案
-  await Promise.all(files.map(process));
+  await mapWithConcurrency(files, process);
   result = sortKeys(result);
   writeLog('log', '"Equip" parsed successfully!');
 
@@ -1588,7 +1637,7 @@ export async function parseBattleSkill(doExport = true) {
   };
 
   // 並行處理所有檔案
-  await Promise.all(files.map(process));
+  await mapWithConcurrency(files, process);
   result = sortKeys(result);
   writeLog('log', '"BattleSkill" parsed successfully!');
 
@@ -1705,7 +1754,7 @@ export async function parseEnemy(doExport = true) {
   };
 
   // 並行讀取並依檔名順序寫入 (避免重複ID競爭與覆蓋)
-  const items = await Promise.all(files.map(process));
+  const items = await mapWithConcurrency(files, process);
   for (const item of items) {
     if (!item) continue;
 
@@ -1761,7 +1810,7 @@ export async function parseStatGroup() {
         result[id] = await getStatGroup(file);
 
         // 群組額外回存客製化底稿
-        if (result[id].type == 'Group') custom[id] = result[id];
+        if (result[id].type === 'Group') custom[id] = result[id];
       }
     } catch (err) {
       writeLog('error', `Processing file "${file}" failed.`, err.stack);
@@ -1769,7 +1818,7 @@ export async function parseStatGroup() {
   };
 
   // 並行執行解析
-  await Promise.all(files.map(process));
+  await mapWithConcurrency(files, process);
   result = sortKeys(result);
   group = sortKeys(group);
   writeLog('log', '"StatGroupVariable" parsed successfully!');
@@ -1806,7 +1855,7 @@ export async function parseCondition() {
   };
 
   // 並行處理主流程
-  await Promise.all(files.map(process));
+  await mapWithConcurrency(files, process);
   result = sortKeys(result);
   writeLog('log', '"Condition" parsed successfully!');
 
@@ -1853,21 +1902,20 @@ export async function parseSwitch() {
           for (const subItem of item._items ?? []) {
             const var1 = await getStatGroup(subItem._value1._name);
             const var2 = await getStatGroup(subItem._value2._name);
-            const statment = handleStatement(var1, subItem._compareOp, var2);
-            rule.push(statment);
-            mergeRelation(switchObj.rel.pre, statment.rel);
+            const statement = handleStatement(var1, subItem._compareOp, var2);
+            rule.push(statement);
+            mergeRelation(switchObj.rel.pre, statement.rel);
           }
           rules.push({ rule, op: convertLogic(item._logicOp) });
         }
 
         // 調整表示格式
         if (rules.length === 0) switchObj.check = `[*Custom.InvalidCheck,${id}*]`;
-        // else if (rules.length == 1) switchObj.check = rules[0].rule.map(r => r.text).join(rules[0].op);
         else {
           const firstRule = rules[0].rule[0];
 
           // 處理機率表示
-          if (rules.length == 1 && rules[0].rule.length == 1 && firstRule.left == '[*Custom.Probability*]') {
+          if (rules.length === 1 && rules[0].rule.length === 1 && firstRule.left === '[*Custom.Probability*]') {
             const probability = Number(firstRule.right.slice(0, -1));
             switchObj.check = '[%[*Custom.Probability*]%]';
             switchObj.switch = [`${probability}%`, `${100 - probability}%`];
@@ -1875,7 +1923,7 @@ export async function parseSwitch() {
           // 如果式子左邊全部相同則簡化表示
           else if (firstRule && rules.every((g) => g.rule.every((r) => r.left === firstRule.left))) {
             switchObj.check = `[%${firstRule.left}%]`;
-            switchObj.switch = rules.map((g) => g.rule.map((r) => `${r.symbol == '=' && !regexNumber.test(r.right) ? '' : r.symbol}${r.right}`).join(g.op));
+            switchObj.switch = rules.map((g) => g.rule.map((r) => `${r.symbol === '=' && !regexNumber.test(r.right) ? '' : r.symbol}${r.right}`).join(g.op));
           }
           // 單一複雜條件
           else if (rules.length === 1) {
@@ -1897,7 +1945,7 @@ export async function parseSwitch() {
   };
 
   // 並行處理主流程
-  await Promise.all(files.map(process));
+  await mapWithConcurrency(files, process);
   result = sortKeys(result);
   writeLog('log', '"Switch" parsed successfully!');
 
@@ -1929,7 +1977,7 @@ export async function parseDice() {
       // 紀錄屬性加成
       for (const item of data._propertyItems ?? []) {
         const stat = await getStat(item);
-        const rate = item._rate == 1.0 || item._rate == null ? '' : `×${item._rate}`;
+        const rate = item._rate === 1.0 || item._rate == null ? '' : `×${item._rate}`;
         const op = item._negative ? '-' : '+';
         result[id].bonus.push(`[%${op}${stat.name}${rate}%]`);
         mergeRelation(result[id].rel.pre, stat.rel);
@@ -1942,7 +1990,7 @@ export async function parseDice() {
   };
 
   // 並行處理主流程
-  await Promise.all(files.map(process));
+  await mapWithConcurrency(files, process);
   result = sortKeys(result);
   writeLog('log', '"Dice" parsed successfully!');
 
@@ -2071,14 +2119,14 @@ export async function parseMission() {
         nameDraft.trigger[triggerId].sheet = tmpSheet;
 
         // 判斷主支線
-        const type = missionId == 'main' ? 'Main' : 'Sub';
+        const type = missionId === 'main' ? 'Main' : 'Sub';
         triggerObj.type = type;
-        if (triggerId != missionData._initKey) triggerObj.condition.push(`[*Custom.TriggerSet,${type}*]`);
+        if (triggerId !== missionData._initKey) triggerObj.condition.push(`[*Custom.TriggerSet,${type}*]`);
 
         // 確認是否有特定時間條件
         if (triggerData._dayCheck) {
           // 條件為特定時間
-          if (triggerData._timeCheckType == '特定') {
+          if (triggerData._timeCheckType === '特定') {
             const time = triggerData._specificTime;
             triggerObj.minTime = triggerObj.maxTime = { year: time.Year.toString(), month: time.Month.toString(), stage: STAGE_MAP[time.Stage] ?? '0' };
             triggerObj.condition.push(`[*Custom.SpecificTime*]: ${toTimeText(time)}`);
@@ -2100,13 +2148,13 @@ export async function parseMission() {
             // 處理變數及判斷式
             const var1 = await getStatGroup(item._value1._name);
             const var2 = await getStatGroup(item._value2._name);
-            const statment = handleStatement(var1, item._compareOp, var2, triggerObj.script);
-            rules.push(statment.text);
-            mergeRelation(triggerObj.rel.pre, statment.rel);
+            const statement = handleStatement(var1, item._compareOp, var2, triggerObj.script);
+            rules.push(statement.text);
+            mergeRelation(triggerObj.rel.pre, statement.rel);
 
             // 有時間條件則更新最早最晚觸發時間
             if (!triggerData._dayCheck || triggerData._timeCheckType !== '特定') {
-              const match = statment.text.match(regexTime);
+              const match = statement.text.match(regexTime);
               if (match && regexMinTime.test(match[1])) triggerObj.minTime = { year: match[2], month: match[3], stage: match[4] };
               if (match && regexMaxTime.test(match[1])) triggerObj.maxTime = { year: match[2], month: match[3], stage: match[4] };
             }
@@ -2114,18 +2162,18 @@ export async function parseMission() {
 
           // 加入條件
           if (rules.length > 0) {
-            if (condition._logicOp == 'OR') triggerObj.condition.push(rules.join('[*Custom.Or*]'));
+            if (condition._logicOp === 'OR') triggerObj.condition.push(rules.join('[*Custom.Or*]'));
             else triggerObj.condition.push(...rules);
           }
         }
 
         // 確認是否為地點觸發並判斷非地點觸發之優先權
         const position = triggerData._position;
-        let priority = type == 'Main' ? 1 : triggerData._beforeMainMission ? 0 : 2;
-        if (position != '無') {
+        let priority = type === 'Main' ? 1 : triggerData._beforeMainMission ? 0 : 2;
+        if (position !== '無') {
           triggerObj.condition.push(`[*Custom.GoTo*][*Label.Place,${positionMap[position] ?? 'Unknown'}*]`);
           priority = 4;
-        } else if (priority != 1) {
+        } else if (priority !== 1) {
           triggerObj.condition.push(`※[*Custom.TriggerPriority,${priority ? 'LowerThan' : 'HigherThan'}*]`);
         }
 
@@ -2133,7 +2181,7 @@ export async function parseMission() {
         const nextState = triggerData._nextStateName;
         if (nextState) {
           let text;
-          if (nextState == 'clear') text = `◎[*Custom.SetClear*]:[*Label.Mission,${missionId}*]`;
+          if (nextState === 'clear') text = `◎[*Custom.SetClear*]:[*Label.Mission,${missionId}*]`;
           else {
             text = `◎[*Label.Mission,${missionId}*][*Custom.SetTrigger*]:[*Label.Trigger,${nextState}*]`;
             mergeRelation(triggerObj.rel.to, { Trigger: [nextState] });
@@ -2207,9 +2255,9 @@ export async function parseMission() {
         for (const item of condition._condition?._items ?? []) {
           const var1 = await getStatGroup(item._value1._name);
           const var2 = await getStatGroup(item._value2._name);
-          const statment = handleStatement(var1, item._compareOp, var2);
-          rules.push(statment.text);
-          mergeRelation(triggerObj.rel.pre, statment.rel);
+          const statement = handleStatement(var1, item._compareOp, var2);
+          rules.push(statement.text);
+          mergeRelation(triggerObj.rel.pre, statement.rel);
         }
         branch.text = `[*BranchType.Switch*]：${rules.join(convertLogic(condition._condition._logicOp))}`;
 
@@ -2238,7 +2286,7 @@ export async function parseMission() {
   };
 
   // 並行處理主流程
-  await Promise.all(freeFiles.map(processFree).concat(missionFiles.map(processMission)));
+  await Promise.all([mapWithConcurrency(freeFiles, processFree), mapWithConcurrency(missionFiles, processMission)]);
   mission['CM_Free']?.trigger?.sort();
   mission['main']?.trigger?.unshift('CT_M0000');
   trigger = sortKeys(trigger);
@@ -2341,7 +2389,7 @@ export async function parsePosition() {
   let result = {};
 
   // 檢查檔案數量
-  if (files.length != Object.keys(infoMap).length) {
+  if (files.length !== Object.keys(infoMap).length) {
     writeLog('warn', '"PositionResultData" amount not matched.');
   }
 
@@ -2398,9 +2446,9 @@ export async function parsePosition() {
           for (const subItem of eventData._activeCondition?._items ?? []) {
             const var1 = await getStatGroup(subItem._value1._name);
             const var2 = await getStatGroup(subItem._value2._name);
-            const statment = handleStatement(var1, subItem._compareOp, var2, script);
-            event.condition.push(statment.text);
-            mergeRelation(result[key].rel.pre, statment.rel);
+            const statement = handleStatement(var1, subItem._compareOp, var2, script);
+            event.condition.push(statement.text);
+            mergeRelation(result[key].rel.pre, statement.rel);
           }
         }
 
@@ -2410,9 +2458,9 @@ export async function parsePosition() {
           for (const infraItem of subItem._condition?._items ?? []) {
             const var1 = await getStatGroup(infraItem._value1._name);
             const var2 = await getStatGroup(infraItem._value2._name);
-            const statment = handleStatement(var1, infraItem._compareOp, var2, script);
-            rules.push(statment.text);
-            mergeRelation(result[key].rel.pre, statment.rel);
+            const statement = handleStatement(var1, infraItem._compareOp, var2, script);
+            rules.push(statement.text);
+            mergeRelation(result[key].rel.pre, statement.rel);
           }
           event.rate.push(`${rules.join('[*Custom.And*]')}[#${subItem._rate >= 0 ? '+' : ''}${subItem._rate ?? '?'}#]`);
         }
@@ -2432,7 +2480,7 @@ export async function parsePosition() {
   };
 
   // 並行處理主流程
-  await Promise.all(files.map(process));
+  await mapWithConcurrency(files, process);
   result = sortKeys(result);
   writeLog('log', '"Position" parsed successfully!');
 
@@ -2656,7 +2704,7 @@ export async function parseCombat() {
             // 異動角色數值
             case 'CombatEventActionModifyStat':
             case 'CombatEventActionModifyWeaponValue': {
-              const unit = data._valueType == '百分比' ? '%' : '';
+              const unit = data._valueType === '百分比' ? '%' : '';
               const vfx = data._useVFX ? '([*Custom.VFX*])' : '';
               const sign = data._value >= 0 ? '+' : '';
               const text = `${getTerm('char', data._character)}${getTerm('stat', data._type, 'PlayerStat')}${sign}${data._value}${unit}${vfx}`;
@@ -2777,8 +2825,8 @@ export async function parseCombat() {
             // 檢定數值
             case 'CombatEventConditionPlayerStat': {
               const var1 = await getStat(data._stat);
-              const statment = handleStatement(var1, data._op, data._value, combatId);
-              return { text: statment.text, rel: statment.rel };
+              const statement = handleStatement(var1, data._op, data._value, combatId);
+              return { text: statement.text, rel: statement.rel };
             }
             // 檢定回合
             case 'CombatEventConditionRound': {
@@ -2803,7 +2851,7 @@ export async function parseCombat() {
             // 檢定防禦攻擊
             case 'CombatEventConditionBlockCounterAttack': {
               const typesText = [...new Set(data._attackActionType.map((a) => getTerm('action', a, 'CombatAction')))].join('[*Custom.Or*]');
-              const actionResult = data._blockResult == '招架成功' ? '[*CombatInfo.parrySuccess*]' : '';
+              const actionResult = data._blockResult === '招架成功' ? '[*CombatInfo.parrySuccess*]' : '';
               const text = `[%${getTerm('char', data._character)}[*CombatAction.block*][*Custom.Counter*]${typesText}${actionResult}%]`;
               return { text };
             }
@@ -2921,7 +2969,7 @@ export async function parseCombat() {
   };
 
   // 並行處理主流程
-  await Promise.all(files.map(process));
+  await mapWithConcurrency(files, process);
   result = sortKeys(result);
   logicResult = sortKeys(logicResult);
   writeLog('log', '"Combat" parsed successfully!');
@@ -2967,7 +3015,7 @@ export async function parseBattle() {
     const team = teamName && isValidJson(teamData, teamName) ? teamData._default : 0;
 
     // 紀錄資訊
-    const id = statData._id == '000' ? '500' : statData._id;
+    const id = statData._id === '000' ? '500' : statData._id;
     npc = { id, name: `[*Label.Enemy,${id}*]`, people: `${people}×${team}%` };
 
     // 寫入Cache並回傳
@@ -3106,47 +3154,48 @@ export async function parseBattle() {
         Promise.all(data._neutralConfig.map((c) => getNpcStat(c._name)))
       ]);
 
-      // 記錄我方陣容及人數
-      result[id].friend.name = friends.map((c) => c.name);
-      if (data._friendUsePeople) {
-        if (data._friendPeopleFlag) {
-          const flag = removeUid(data._friendPeopleFlag._name);
-          const statment = handleFlagStatement(flag, undefined, id);
-          result[id].friend.people = statment.left;
-          mergeRelation(result[id].rel.pre, { Flag: [flag] });
-        } else result[id].friend.people = data._friendPeople;
-      } else {
-        result[id].friend.people = '[*Label.Stat,people*]×[*Label.Stat,team*]%';
-
-        // 非單獨唐門提供初始值
-        if (friends.length > 1 || friends[0]?.name != '[*Label.Enemy,500*]') {
-          result[id].friend.people += ` ([*Custom.Init*]:${friends.map((f) => f.people).join('+')})`;
+      // Helper: 記錄陣容與人數設定（我方/敵方/中立方共用）
+      const assignTeamInfo = (target, npcs, { usePeople, peopleFlag, defaultPeople, allowEmpty = false, omitSoloPlayerInit = false }) => {
+        target.name = npcs.map((c) => c.name);
+        if (allowEmpty && npcs.length === 0) {
+          target.people = '';
+          return;
         }
-      }
-
-      // 記錄敵方陣容及人數
-      result[id].enemy.name = enemies.map((c) => c.name);
-      if (data._enemyUsePeople) {
-        if (data._enemyPeopleFlag) {
-          const flag = removeUid(data._enemyPeopleFlag._name);
-          const statment = handleFlagStatement(flag, undefined, id);
-          result[id].enemy.people = statment.left;
-          mergeRelation(result[id].rel.pre, { Flag: [flag] });
-        } else result[id].enemy.people = data._enemyPeople;
-      } else result[id].enemy.people = `[*Label.Stat,people*]×[*Label.Stat,team*]% ([*Custom.Init*]:${enemies.map((f) => f.people).join('+')})`;
-
-      // 記錄中立方陣容及人數
-      result[id].neutral.name = neutrals.map((c) => c.name);
-      if (neutrals.length > 0) {
-        if (data._neutralUsePeople) {
-          if (data._neutralPeopleFlag) {
-            const flag = removeUid(data._neutralPeopleFlag._name);
-            const statment = handleFlagStatement(flag, undefined, id);
-            result[id].neutral.people = statment.left;
+        if (usePeople) {
+          if (peopleFlag) {
+            const flag = removeUid(peopleFlag._name);
+            const statement = handleFlagStatement(flag, undefined, id);
+            target.people = statement.left;
             mergeRelation(result[id].rel.pre, { Flag: [flag] });
-          } else result[id].neutral.people = data._neutralPeople;
-        } else result[id].neutral.people = `[*Label.Stat,people*]×[*Label.Stat,team*]% ([*Custom.Init*]:${neutrals.map((f) => f.people).join('+')})`;
-      } else result[id].neutral.people = '';
+          } else {
+            target.people = defaultPeople;
+          }
+        } else {
+          target.people = '[*Label.Stat,people*]×[*Label.Stat,team*]%';
+          if (!omitSoloPlayerInit || npcs.length > 1 || npcs[0]?.name !== '[*Label.Enemy,500*]') {
+            target.people += ` ([*Custom.Init*]:${npcs.map((f) => f.people).join('+')})`;
+          }
+        }
+      };
+
+      // 記錄我方、敵方、中立方陣容及人數
+      assignTeamInfo(result[id].friend, friends, {
+        usePeople: data._friendUsePeople,
+        peopleFlag: data._friendPeopleFlag,
+        defaultPeople: data._friendPeople,
+        omitSoloPlayerInit: true
+      });
+      assignTeamInfo(result[id].enemy, enemies, {
+        usePeople: data._enemyUsePeople,
+        peopleFlag: data._enemyPeopleFlag,
+        defaultPeople: data._enemyPeople
+      });
+      assignTeamInfo(result[id].neutral, neutrals, {
+        usePeople: data._neutralUsePeople,
+        peopleFlag: data._neutralPeopleFlag,
+        defaultPeople: data._neutralPeople,
+        allowEmpty: true
+      });
 
       // 結束條件
       if (data._victoryDefeat) {
@@ -3200,7 +3249,7 @@ export async function parseBattle() {
   };
 
   // 並行處理主流程
-  await Promise.all(files.map(process));
+  await mapWithConcurrency(files, process);
   result = sortKeys(result);
   writeLog('log', '"Battle" parsed successfully!');
 
@@ -3307,53 +3356,34 @@ export async function parseScript() {
       return `[%${name}${symbol}${value}%]`;
     };
 
-    // 取代X旗標值(完整式子)
-    const replaceFull = (text) => {
-      return text.replace(regexXFull, (match, id, symbol, val) => {
-        const flagItems = CACHE.FLAG?.[id]?.data;
-        if (flagItems && flagItems.length > 0) {
-          for (let i = 0; i < flagItems.length; i++) {
-            if (flagItems[i].script.includes(script)) {
-              return checkFlag(flagItems[i], i, id, val, symbol);
-            }
-          }
-          return checkFlag(flagItems[0], 0, id, val, symbol);
-        }
-        return match;
-      });
+    // 查找對應劇本的旗標設定（無特殊設定則回傳第 0 筆）
+    const resolveFlagItem = (id) => {
+      const flagItems = CACHE.FLAG?.[id]?.data;
+      if (!flagItems || flagItems.length === 0) return null;
+      const idx = flagItems.findIndex((item) => item.script.includes(script));
+      return idx !== -1 ? { item: flagItems[idx], index: idx } : { item: flagItems[0], index: 0 };
     };
+
+    // 取代X旗標值(完整式子)
+    const replaceFull = (text) =>
+      text.replace(regexXFull, (match, id, symbol, val) => {
+        const resolved = resolveFlagItem(id);
+        return resolved ? checkFlag(resolved.item, resolved.index, id, val, symbol) : match;
+      });
 
     // 取代X旗標值(旗標名稱)
-    const replaceName = (text) => {
-      return text.replace(regexXName, (match, id) => {
-        const flagItems = CACHE.FLAG?.[id]?.data;
-        if (flagItems && flagItems.length > 0) {
-          for (let i = 0; i < flagItems.length; i++) {
-            if (flagItems[i].script.includes(script)) {
-              return checkFlag(flagItems[i], i, id);
-            }
-          }
-          return checkFlag(flagItems[0], 0, id);
-        }
-        return match;
+    const replaceName = (text) =>
+      text.replace(regexXName, (match, id) => {
+        const resolved = resolveFlagItem(id);
+        return resolved ? checkFlag(resolved.item, resolved.index, id) : match;
       });
-    };
 
     // 取代X旗標值(旗標值)
-    const replaceValue = (text) => {
-      return text.replace(regexXValue, (match, id, val) => {
-        const flagItems = CACHE.FLAG?.[id]?.data;
-        if (flagItems && flagItems.length > 0) {
-          for (let i = 0; i < flagItems.length; i++) {
-            if (flagItems[i].script.includes(script)) {
-              return checkFlag(flagItems[i], i, id, val);
-            }
-          }
-          return checkFlag(flagItems[0], 0, id, val);
-        }
-        return match;
+    const replaceValue = (text) =>
+      text.replace(regexXValue, (match, id, val) => {
+        const resolved = resolveFlagItem(id);
+        return resolved ? checkFlag(resolved.item, resolved.index, id, val) : match;
       });
-    };
 
     // 依類別處理
     switch (type) {
@@ -3497,18 +3527,21 @@ export async function parseScript() {
       }
       // 設定接續劇本
       case 'luamanager.SetNextScript': {
-        // 指定劇本
-        if (node.arguments[0].type == 'StringLiteral') {
-          const name = removeQuote(node.arguments[0].raw);
-          mergeRelation(rel.to, { Script: [name] });
+        const pushNextScript = (targetId) => {
+          mergeRelation(rel.to, { Script: [targetId] });
 
           // 檢查跳轉劇本
-          const skip = custom[name]?.skip;
+          const skip = custom[targetId]?.skip;
           if (skip) {
             mergeRelation(rel.to, { Script: [skip] });
             if (free[skip]) content.push({ form: 'effect', type: 'Free', text: `◎[*Custom.Free*]:[*Label.Free,${skip}*]` });
             else content.push({ form: 'effect', type: 'Script', text: `◎[*Custom.NextScript*][*Label.Script,${skip}*]` });
-          } else content.push({ form: 'effect', type: 'Script', text: `◎[*Custom.NextScript*][*Label.Script,${name}*]` });
+          } else content.push({ form: 'effect', type: 'Script', text: `◎[*Custom.NextScript*][*Label.Script,${targetId}*]` });
+        };
+
+        // 指定劇本
+        if (node.arguments[0].type === 'StringLiteral') {
+          pushNextScript(removeQuote(node.arguments[0].raw));
         }
         // 使用變數
         else {
@@ -3517,17 +3550,8 @@ export async function parseScript() {
           const name = !cached || regexTempScript.test(cached) ? (custom[script]?.var?.[varName] ?? cached ?? varName) : cached;
 
           const scriptId = checkLabel(name);
-          if (scriptId) {
-            mergeRelation(rel.to, { Script: [scriptId] });
-
-            // 檢查跳轉劇本
-            const skip = custom[scriptId]?.skip;
-            if (skip) {
-              mergeRelation(rel.to, { Script: [skip] });
-              if (free[skip]) content.push({ form: 'effect', type: 'Free', text: `◎[*Custom.Free*]:[*Label.Free,${skip}*]` });
-              else content.push({ form: 'effect', type: 'Script', text: `◎[*Custom.NextScript*][*Label.Script,${skip}*]` });
-            } else content.push({ form: 'effect', type: 'Script', text: `◎[*Custom.NextScript*][*Label.Script,${scriptId}*]` });
-          } else content.push({ form: 'effect', type: 'Script', text: `◎[*Custom.NextScript*]${name}` });
+          if (scriptId) pushNextScript(scriptId);
+          else content.push({ form: 'effect', type: 'Script', text: `◎[*Custom.NextScript*]${name}` });
         }
         break;
       }
@@ -3590,7 +3614,7 @@ export async function parseScript() {
         const id = removeQuote(node.arguments[0].raw);
         const charId = CACHE.SKILL[id].character;
         const text = `◎[*Custom.SetBattleSkill*][*Label.BattleSkill,${id},${charId}*]`;
-        if (content.every((c) => c.text != text)) {
+        if (content.every((c) => c.text !== text)) {
           content.push({ form: 'effect', type: 'BattleSkill', text });
           mergeCharacterRelation(rel.post, charId);
         }
@@ -3608,8 +3632,8 @@ export async function parseScript() {
         const hide = node.arguments[3]?.value ? '' : '*';
         const name = `[*Label.Stat,${removeQuote(node.arguments[0].raw)}*]`;
         const extra = node.arguments[2]?.raw;
-        const sign = extra == '"center"' ? '±' : !Number.isNaN(val) && val < 0 ? '' : '+';
-        const mental = extra == '"mental"' ? `(☹︎${val - 1})` : '';
+        const sign = extra === '"center"' ? '±' : !Number.isNaN(val) && val < 0 ? '' : '+';
+        const mental = extra === '"mental"' ? `(☹︎${val - 1})` : '';
 
         // 回存內容
         content.push({ form: 'effect', type: 'Stat', text: `${hide}${name}${sign}${val}${mental}` });
@@ -3622,7 +3646,7 @@ export async function parseScript() {
         const name = `[*Label.Stat,${removeQuote(node.arguments[0].raw)}*]`;
 
         // 屬性值心上人額外處理
-        if (name == '[*Label.Stat,lover*]' && !Number.isNaN(val)) {
+        if (name === '[*Label.Stat,lover*]' && !Number.isNaN(val)) {
           // 增加關聯角色
           const loverId = LOVER_MAP[val];
           if (loverId) {
@@ -3633,7 +3657,7 @@ export async function parseScript() {
           }
         }
         // 屬性值稱號額外處理
-        else if (name == '[*Label.Stat,title*]' && !Number.isNaN(val)) {
+        else if (name === '[*Label.Stat,title*]' && !Number.isNaN(val)) {
           val = `[*PlayerInfo.Title.${val}*]`;
         }
 
@@ -3673,11 +3697,11 @@ export async function parseScript() {
         const val = getArgumentValue(node.arguments[1], cache);
         const flag = removeQuote(node.arguments[0].raw);
         const sign = !Number.isNaN(val) && val < 0 ? '' : '+';
-        const statment = handleFlagStatement(flag, val, script, sign, true);
+        const statement = handleFlagStatement(flag, val, script, sign, true);
 
         // 回存內容
         mergeRelation(rel.post, { Flag: [flag] });
-        content.push({ form: 'effect', type: 'Flag', text: statment.text });
+        content.push({ form: 'effect', type: 'Flag', text: statement.text });
         break;
       }
       // 設定旗標
@@ -3685,11 +3709,11 @@ export async function parseScript() {
         // 記錄資訊
         const val = getArgumentValue(node.arguments[1], cache);
         const flag = removeQuote(node.arguments[0].raw);
-        const statment = handleFlagStatement(flag, val, script, '=', true);
+        const statement = handleFlagStatement(flag, val, script, '=', true);
 
         // 回存內容
         mergeRelation(rel.post, { Flag: [flag] });
-        content.push({ form: 'effect', type: 'Flag', text: statment.text });
+        content.push({ form: 'effect', type: 'Flag', text: statement.text });
         break;
       }
       // 重置對話旗標
@@ -3775,9 +3799,9 @@ export async function parseScript() {
         let text;
         const mission = removeQuote(node.arguments[0].raw);
         const trigger = removeQuote(node.arguments[1].raw);
-        const label = mission == 'Main' ? '[*Custom.MainMission*]' : `[*Label.Mission,${mission}*]`;
-        if (trigger == 'M0000') text = `◎${label}[*Custom.SetTrigger*]:[*System.NA*]`;
-        else if (trigger == 'clear') text = `◎${label}[*Custom.SetClear*]`;
+        const label = mission === 'Main' ? '[*Custom.MainMission*]' : `[*Label.Mission,${mission}*]`;
+        if (trigger === 'M0000') text = `◎${label}[*Custom.SetTrigger*]:[*System.NA*]`;
+        else if (trigger === 'clear') text = `◎${label}[*Custom.SetClear*]`;
         else {
           text = `◎${label}[*Custom.SetTrigger*]:[*Label.Trigger,${trigger}*]`;
           mergeRelation(rel.to, { Trigger: [trigger] });
@@ -3914,7 +3938,7 @@ export async function parseScript() {
       // 記錄對話角色 (不輸出)
       case 'setcharacter': {
         const id = node.arguments[0].name ?? node.arguments[0].arguments[0].raw;
-        if (id == 'narrative') cache.say.character = '';
+        if (id === 'narrative') cache.say.character = '';
         else {
           const character = removeQuote(id);
           cache.say.character = `[*Character.${character}*]`;
@@ -3926,11 +3950,11 @@ export async function parseScript() {
       case 'setmenudialog': {
         cache.branch = { text: '', label: [], condition: [] };
         const type = node.arguments[0].identifier.name;
-        if (type == 'Options') {
+        if (type === 'Options') {
           cache.branch.type = 'Option';
-        } else if (type == 'Dice') {
+        } else if (type === 'Dice') {
           cache.branch.type = 'Dice';
-        } else if (type == 'Talk' || type == 'Meet') {
+        } else if (type === 'Talk' || type === 'Meet') {
           cache.branch.type = 'Talk';
         } else if (positionList.includes(type) || type.startsWith('Section')) {
           cache.branch.type = 'Position';
@@ -3946,16 +3970,16 @@ export async function parseScript() {
         let name = 'unknown';
         let fromPosition, toPosition, text;
         for (const field of node.arguments.fields) {
-          if (field.key.name == 'character') name = removeQuote(field.value.arguments[0].raw);
-          else if (field.key.name == 'fromPosition') fromPosition = field.value.raw;
-          else if (field.key.name == 'toPosition') toPosition = field.value.raw;
+          if (field.key.name === 'character') name = removeQuote(field.value.arguments[0].raw);
+          else if (field.key.name === 'fromPosition') fromPosition = field.value.raw;
+          else if (field.key.name === 'toPosition') toPosition = field.value.raw;
         }
 
         // 回存內容
         if (toPosition) {
           mergeCharacterRelation(rel.intra, name);
           name = `[*Character.${name}*]`;
-          if (fromPosition == toPosition) text = `※[*Custom.ShowCharacter*]:${name}`;
+          if (fromPosition === toPosition) text = `※[*Custom.ShowCharacter*]:${name}`;
           else text = `※[*Custom.MoveCharacter*]:${name}`;
           content.push({ form: 'perform', type: 'Character', text });
         } else {
@@ -3967,7 +3991,7 @@ export async function parseScript() {
       case 'stage.hide': {
         let name = 'unknown';
         for (const field of node.arguments.fields) {
-          if (field.key.name == 'character') {
+          if (field.key.name === 'character') {
             name = removeQuote(field.value.arguments[0].raw);
             break;
           }
@@ -4068,7 +4092,7 @@ export async function parseScript() {
               // 記錄取得屬性值
               case 'luamanager.GetStatData': {
                 const name = removeQuote(initNode.arguments[0].raw);
-                if (name == 'faction-contribution') {
+                if (name === 'faction-contribution') {
                   cache.var[varName] = 50 * (initNode.arguments[1].value ?? initNode.arguments[1].argument.value * -1);
                 } else cache.var[varName] = `[*Label.Stat,${name}*]`;
                 break;
@@ -4297,14 +4321,16 @@ export async function parseScript() {
           }
 
           let count = 0;
+          const inlineRegex = new RegExp(`(\\[\\*Label\\.[\\w]*Flag,${flagId}\\.)(\\d+)(\\*\\])(?:([=+\\-≠≤≥<>]+)(?:\\[\\*Flag\\.${flagId}\\.\\d+\\.(-?\\d+)\\*\\]|(-?\\d+)))?`, 'g');
+          const flagValRegex = new RegExp(`\\[\\*Flag\\.${flagId}\\.\\d+\\.(-?\\d+)\\*\\]`, 'g');
+          const flagValTestRegex = new RegExp(`\\[\\*Flag\\.${flagId}\\.\\d+\\.(-?\\d+)\\*\\]`);
+          const numRegex = /^([=≠≤≥<>]*)(-?\d+)$/;
 
           // 替換單一字串中相連的 Label 與 Value (如 Label=Value 或 [%Label=Value%])
           const replaceInlineText = (text, onMatch) => {
             if (!text || typeof text !== 'string') return text;
 
-            const regex = new RegExp(`(\\[\\*Label\\.[\\w]*Flag,${flagId}\\.)(\\d+)(\\*\\])(?:([=+\\-≠≤≥<>]+)(?:\\[\\*Flag\\.${flagId}\\.\\d+\\.(-?\\d+)\\*\\]|(-?\\d+)))?`, 'g');
-
-            return text.replace(regex, (match, prefix, oldIndex, labelSuffix, operator, textVal, numVal) => {
+            return text.replace(inlineRegex, (match, prefix, oldIndex, labelSuffix, operator, textVal, numVal) => {
               count++;
               const target = occurrenceMap.get(count);
               if (!target) return match;
@@ -4348,8 +4374,6 @@ export async function parseScript() {
               if (node.form === 'branch' && Array.isArray(node.branches)) {
                 if (matchedBranchTarget) {
                   const { newIndex, value: valType } = matchedBranchTarget;
-                  const flagValRegex = new RegExp(`\\[\\*Flag\\.${flagId}\\.\\d+\\.(-?\\d+)\\*\\]`, 'g');
-                  const flagValTestRegex = new RegExp(`\\[\\*Flag\\.${flagId}\\.\\d+\\.(-?\\d+)\\*\\]`);
 
                   for (const b of node.branches) {
                     if (typeof b.text !== 'string') continue;
@@ -4360,7 +4384,7 @@ export async function parseScript() {
                         b.text = b.text.replace(flagValRegex, `[*Flag.${flagId}.${newIndex}.$1*]`);
                       } else {
                         // 原本為純數字或運算符+數字 -> 擴展為文字標籤
-                        const numMatch = b.text.match(/^([=≠≤≥<>]*)(-?\d+)$/);
+                        const numMatch = b.text.match(numRegex);
                         if (numMatch) {
                           const op = numMatch[1] === '=' || numMatch[1] === '' ? '' : numMatch[1];
                           b.text = `${op}[*Flag.${flagId}.${newIndex}.${numMatch[2]}*]`;
@@ -4407,7 +4431,7 @@ export async function parseScript() {
   };
 
   // 並行處理主流程
-  await Promise.all(files.map(process));
+  await mapWithConcurrency(files, process);
   result = sortKeys(result);
   logicResult = sortKeys(logicResult);
   writeLog('log', '"Script" parsed successfully!');
@@ -4461,8 +4485,8 @@ export async function organizeOutputData() {
   };
 
   // 遍歷各類資料
-  const scurceCats = ['TALENT', 'EFFECT', 'BOOK', 'EQUIP', 'COMBATCHARACTER', 'MISSION', 'TRIGGER', 'POSITION', 'BATTLE', 'COMBAT', 'SCRIPT'];
-  for (const sourceCat of scurceCats) {
+  const sourceCats = ['TALENT', 'EFFECT', 'BOOK', 'EQUIP', 'COMBATCHARACTER', 'MISSION', 'TRIGGER', 'POSITION', 'BATTLE', 'COMBAT', 'SCRIPT'];
+  for (const sourceCat of sourceCats) {
     for (const [sourceId, data] of Object.entries(CACHE[sourceCat])) {
       // 遍歷各類關聯
       for (const type of ['pre', 'intra', 'post', 'inter', 'from', 'to']) {
@@ -4479,34 +4503,45 @@ export async function organizeOutputData() {
     }
   }
 
-  // 自訂排序 (無字 < 字母 < 數字)
+  // 自訂排序 (無字 < 字母 < 數字)，預建 Collator 並快取拆解結果
   const termWeight = { start: 1, option: 2, break: 3, work: 4, exit: 5 };
+  const naturalCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+  const regexDigits = /^\d+$/;
+  const sortTokenCache = new Map();
+  const getSortTokens = (str) => {
+    let tokens = sortTokenCache.get(str);
+    if (!tokens) {
+      tokens = str
+        .replace('_f_', '_01_00_')
+        .split('_')
+        .map((part) => {
+          const isNum = regexDigits.test(part);
+          return { part, isNum, weight: isNum ? 0 : (termWeight[part] ?? 99) };
+        });
+      sortTokenCache.set(str, tokens);
+    }
+    return tokens;
+  };
   const customSort = (a, b) => {
-    const partsA = a.replace('_f_', '_01_00_').split('_');
-    const partsB = b.replace('_f_', '_01_00_').split('_');
+    const partsA = getSortTokens(a);
+    const partsB = getSortTokens(b);
     const len = Math.min(partsA.length, partsB.length);
 
     for (let i = 0; i < len; i++) {
-      const pA = partsA[i];
-      const pB = partsB[i];
+      const tA = partsA[i];
+      const tB = partsB[i];
 
-      if (pA !== pB) {
-        const isNumA = /^\d+$/.test(pA);
-        const isNumB = /^\d+$/.test(pB);
-
+      if (tA.part !== tB.part) {
         // 字母優先於數字
-        if (isNumA !== isNumB) return isNumA ? 1 : -1;
+        if (tA.isNum !== tB.isNum) return tA.isNum ? 1 : -1;
 
         // 同為字母或字串，優先檢查特定關鍵字權重
-        if (!isNumA) {
-          const weightA = termWeight[pA] ?? 99;
-          const weightB = termWeight[pB] ?? 99;
-
-          if (weightA !== weightB) return weightA - weightB;
+        if (!tA.isNum && tA.weight !== tB.weight) {
+          return tA.weight - tB.weight;
         }
 
         // 自然排序
-        return pA.localeCompare(pB, undefined, { numeric: true, sensitivity: 'base' });
+        return naturalCollator.compare(tA.part, tB.part);
       }
     }
     // 長度短的排前面
@@ -4845,36 +4880,58 @@ export async function organizeOutputData() {
     'BATTLE',
     'SCRIPT'
   ];
+  const writeTasks = [];
+  const folderSet = new Set();
   for (const category of exportCats) {
-    const exportPromises = [];
     const catName = category.toLowerCase();
     const normalData = CACHE[category] ?? {};
-
-    // 輸出一般版 (public/data/{catName}/)
-    exportPromises.push(exportJson(normalData, 'all', `public/data/${catName}`, true, false));
-    for (const [itemId, itemData] of Object.entries(normalData)) {
-      exportPromises.push(exportJson(itemData, itemId, `public/data/${catName}`, true, false));
-    }
-
-    // 輸出完整版 (public/full/data/{catName}/)
     const categoryFull = `${category}_FULL`;
     const fullData = CACHE[categoryFull] ?? normalData;
+    const normalDir = `public/data/${catName}`;
+    const fullDir = `public/full/data/${catName}`;
+    folderSet.add(normalDir);
+    folderSet.add(fullDir);
 
-    exportPromises.push(exportJson(fullData, 'all', `public/full/data/${catName}`, true, false));
-    for (const [itemId, itemData] of Object.entries(fullData)) {
-      exportPromises.push(exportJson(itemData, itemId, `public/full/data/${catName}`, true, false));
+    if (fullData === normalData) {
+      // 一般版與完整版相同時僅序列化一次，寫入兩處目錄
+      writeTasks.push({ data: normalData, fileName: 'all', dirs: [normalDir, fullDir] });
+      for (const [itemId, itemData] of Object.entries(normalData)) {
+        writeTasks.push({ data: itemData, fileName: itemId, dirs: [normalDir, fullDir] });
+      }
+    } else {
+      // 輸出一般版 (public/data/{catName}/)
+      writeTasks.push({ data: normalData, fileName: 'all', dirs: [normalDir] });
+      for (const [itemId, itemData] of Object.entries(normalData)) {
+        writeTasks.push({ data: itemData, fileName: itemId, dirs: [normalDir] });
+      }
+
+      // 輸出完整版 (public/full/data/{catName}/)
+      writeTasks.push({ data: fullData, fileName: 'all', dirs: [fullDir] });
+      for (const [itemId, itemData] of Object.entries(fullData)) {
+        writeTasks.push({ data: itemData, fileName: itemId, dirs: [fullDir] });
+      }
     }
 
     // 劇本索引額外處理 (一般版與完整版一併產出)
     if (category === 'SCRIPT') {
-      exportPromises.push(exportJson(CACHE.SCRIPT_INDEX, 'index', 'public/data/script', true, false));
-      exportPromises.push(exportJson(CACHE.SCRIPT_FREE, 'index_free', 'public/data/script', true, false));
-      exportPromises.push(exportJson(CACHE.SCRIPT_INDEX, 'index', 'public/full/data/script', true, false));
-      exportPromises.push(exportJson(CACHE.SCRIPT_FREE, 'index_free', 'public/full/data/script', true, false));
+      writeTasks.push({ data: CACHE.SCRIPT_INDEX, fileName: 'index', dirs: [normalDir, fullDir] });
+      writeTasks.push({ data: CACHE.SCRIPT_FREE, fileName: 'index_free', dirs: [normalDir, fullDir] });
     }
-
-    await Promise.all(exportPromises);
   }
+
+  // 預先建立所有目標目錄，再以受控並發寫出檔案
+  await Promise.all([...folderSet].map((dir) => createFolder(dir)));
+  await mapWithConcurrency(writeTasks, async ({ data, fileName, dirs }) => {
+    const content = JSON.stringify(data);
+    for (const dir of dirs) {
+      const filePath = path.join(DATA_PATH, dir, `${fileName}.json`);
+      try {
+        await writeFile(filePath, content);
+      } catch (err) {
+        writeLog('error', `"${fileName}" exported failed.`, err.message);
+      }
+    }
+  });
   writeLog('log', '"Data" organized successfully!');
 }
 
@@ -4966,63 +5023,33 @@ export async function parseLocalization() {
     zhtw.Story[key] = option.Story[key].short;
   }
 
-  for (const key in battleName) {
-    zhtw.Battle.Name[key] = battleName[key].name || battleName[key].ori;
-    zhtw.Battle.Desc[key] = battleName[key].desc;
-    zhtw.Battle.Keywords[key] = battleName[key].keywords;
-  }
-
-  for (const key in combatName) {
-    zhtw.Combat.Name[key] = combatName[key].name || combatName[key].ori;
-    zhtw.Combat.Desc[key] = combatName[key].desc;
-    zhtw.Combat.Keywords[key] = combatName[key].keywords;
-  }
-
-  for (const key in scriptName) {
-    zhtw.Script.Name[key] = scriptName[key].name || scriptName[key].ori;
-    zhtw.Script.Desc[key] = scriptName[key].desc;
-    zhtw.Script.Keywords[key] = scriptName[key].keywords;
-  }
-
-  for (const key in missionName.mission ?? {}) {
-    zhtw.Mission.Name[key] = missionName.mission[key].name || missionName.mission[key].ori;
-    zhtw.Mission.Desc[key] = missionName.mission[key].desc;
-    zhtw.Mission.Keywords[key] = missionName.mission[key].keywords;
-  }
-
-  for (const key in missionName.trigger ?? {}) {
-    zhtw.Trigger.Name[key] = missionName.trigger[key].name || missionName.trigger[key].ori;
-    zhtw.Trigger.Desc[key] = missionName.trigger[key].desc;
-    zhtw.Trigger.Keywords[key] = missionName.trigger[key].keywords;
-  }
-
-  for (const key in triggerCustom) {
-    if (triggerCustom[key]?.remark?.length) {
-      zhtw.Trigger.Remark[key] = {};
-      triggerCustom[key].remark.forEach((r, i) => (zhtw.Trigger.Remark[key][i] = r));
+  // Helper: 寫入實體名稱/描述/關鍵字與備註
+  const assignEntityMeta = (target, source) => {
+    for (const key in source ?? {}) {
+      target.Name[key] = source[key].name || source[key].ori;
+      target.Desc[key] = source[key].desc;
+      target.Keywords[key] = source[key].keywords;
     }
-  }
-
-  for (const key in missionCustom) {
-    if (missionCustom[key]?.remark?.length) {
-      zhtw.Mission.Remark[key] = {};
-      missionCustom[key].remark.forEach((r, i) => (zhtw.Mission.Remark[key][i] = r));
+  };
+  const assignRemarks = (target, source) => {
+    for (const key in source ?? {}) {
+      if (source[key]?.remark?.length) {
+        target.Remark[key] = {};
+        source[key].remark.forEach((r, i) => (target.Remark[key][i] = r));
+      }
     }
-  }
+  };
 
-  for (const key in scriptCustom) {
-    if (scriptCustom[key]?.remark?.length) {
-      zhtw.Script.Remark[key] = {};
-      scriptCustom[key].remark.forEach((r, i) => (zhtw.Script.Remark[key][i] = r));
-    }
-  }
+  assignEntityMeta(zhtw.Battle, battleName);
+  assignEntityMeta(zhtw.Combat, combatName);
+  assignEntityMeta(zhtw.Script, scriptName);
+  assignEntityMeta(zhtw.Mission, missionName.mission);
+  assignEntityMeta(zhtw.Trigger, missionName.trigger);
 
-  for (const key in combatCustom) {
-    if (combatCustom[key]?.remark?.length) {
-      zhtw.Combat.Remark[key] = {};
-      combatCustom[key].remark.forEach((r, i) => (zhtw.Combat.Remark[key][i] = r));
-    }
-  }
+  assignRemarks(zhtw.Trigger, triggerCustom);
+  assignRemarks(zhtw.Mission, missionCustom);
+  assignRemarks(zhtw.Script, scriptCustom);
+  assignRemarks(zhtw.Combat, combatCustom);
 
   for (const key in position) {
     zhtw.Position.Action[key] = position[key].action;
@@ -5101,31 +5128,42 @@ export async function parseLocalization() {
     return text.replace(regexParamN, '{$1}').replace(regexParamP, '{$1}%');
   };
 
-  // Helper: 深層替換物件
-  const deepReplace = async (targetZhcn, targetKr, targetJp, targetKrXlat, targetJpXlat, source, prefix) => {
+  // Helper: 深層替換物件（同步遞迴，避免不必要 Promise 排程與暫時物件配置）
+  const deepReplace = (targetZhcn, targetKr, targetJp, targetKrXlat, targetJpXlat, source, prefix) => {
     if (isObject(source)) {
       for (const key in source) {
-        if (isObject(source[key])) {
-          if (!targetZhcn[key]) Object.assign(targetZhcn, { [key]: {} });
-          if (!targetKr[key]) Object.assign(targetKr, { [key]: {} });
-          if (!targetKrXlat[key]) Object.assign(targetKrXlat, { [key]: {} });
-          if (!targetJp[key]) Object.assign(targetJp, { [key]: {} });
-          if (!targetJpXlat[key]) Object.assign(targetJpXlat, { [key]: {} });
-          await deepReplace(targetZhcn[key], targetKr[key], targetJp[key], targetKrXlat[key], targetJpXlat[key], source[key], `${prefix}${key}/`);
+        const val = source[key];
+        if (isObject(val)) {
+          if (!isObject(targetZhcn[key])) targetZhcn[key] = {};
+          if (!isObject(targetKr[key])) targetKr[key] = {};
+          if (!isObject(targetKrXlat[key])) targetKrXlat[key] = {};
+          if (!isObject(targetJp[key])) targetJp[key] = {};
+          if (!isObject(targetJpXlat[key])) targetJpXlat[key] = {};
+          deepReplace(targetZhcn[key], targetKr[key], targetJp[key], targetKrXlat[key], targetJpXlat[key], val, `${prefix}${key}/`);
         } else {
-          const hasChinese = regexHan.test(source[key]);
-          const path = `${prefix}${key}`.replace(regexEnd, '');
-          const label = key === '_' ? prefix.replace(regexEnd0, '') : key;
-          Object.assign(targetZhcn, { [key]: hasChinese ? (replaceParam(prefix, zhcnTerm?.[path]) ?? converter(source[key])) : source[key] });
-          Object.assign(targetKr, { [key]: hasChinese ? (replaceParam(prefix, krTerm?.[path]) ?? targetKrXlat[key]) || label : source[key] });
-          Object.assign(targetKrXlat, { [key]: hasChinese ? (replaceParam(prefix, krTerm?.[path]) ?? targetKrXlat[key] ?? '') : source[key] });
-          Object.assign(targetJp, { [key]: hasChinese ? (replaceParam(prefix, jpTerm?.[path]) ?? targetJpXlat[key]) || label : source[key] });
-          Object.assign(targetJpXlat, { [key]: hasChinese ? (replaceParam(prefix, jpTerm?.[path]) ?? targetJpXlat[key] ?? '') : source[key] });
+          const hasChinese = regexHan.test(val);
+          if (hasChinese) {
+            const pathKey = `${prefix}${key}`.replace(regexEnd, '');
+            const label = key === '_' ? prefix.replace(regexEnd0, '') : key;
+            const krVal = replaceParam(prefix, krTerm?.[pathKey]) ?? targetKrXlat[key];
+            const jpVal = replaceParam(prefix, jpTerm?.[pathKey]) ?? targetJpXlat[key];
+            targetZhcn[key] = replaceParam(prefix, zhcnTerm?.[pathKey]) ?? converter(val);
+            targetKr[key] = krVal || label;
+            targetKrXlat[key] = krVal ?? '';
+            targetJp[key] = jpVal || label;
+            targetJpXlat[key] = jpVal ?? '';
+          } else {
+            targetZhcn[key] = val;
+            targetKr[key] = val;
+            targetKrXlat[key] = val;
+            targetJp[key] = val;
+            targetJpXlat[key] = val;
+          }
         }
       }
     }
   };
-  await deepReplace(zhcn, kr, jp, krXlat, jpXlat, zhtw, '');
+  deepReplace(zhcn, kr, jp, krXlat, jpXlat, zhtw, '');
 
   // 並行輸出結果
   await Promise.all([
@@ -5146,6 +5184,9 @@ export async function parseLocalization() {
 }
 
 export async function parser(method) {
+  LOG_STATS.warn = 0;
+  LOG_STATS.error = 0;
+
   switch (method.toLowerCase()) {
     case 'test':
       await parseBattleSkill();
@@ -5197,4 +5238,7 @@ export async function parser(method) {
     default:
       process.exit(1);
   }
+
+  const color = LOG_STATS.error > 0 ? '\u001b[1;31m' : LOG_STATS.warn > 0 ? '\u001b[1;33m' : '\u001b[1;32m';
+  console.log(`${color}Finished "${method}": ${LOG_STATS.warn} warning(s), ${LOG_STATS.error} error(s).\u001b[0m`);
 }

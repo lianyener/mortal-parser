@@ -30,7 +30,7 @@
     "flag": "node index.js flag",
     "position": "node index.js position",
     "mission": "node index.js mission",
-    "free": "node index.js free",
+    "locale": "node index.js locale",
     "combat": "node index.js combat",
     "enemy": "node index.js enemy",
     "battle": "node index.js battle",
