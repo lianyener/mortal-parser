@@ -3068,6 +3068,7 @@ export async function parseBattle() {
           { condition: '[%[*Custom.PlayerDie*]%]', result: '[*Custom.BattleDie*]' }
         ],
         content: [],
+        effects: [],
         rel: { pre: {}, to: {} }
       };
 
@@ -3156,7 +3157,11 @@ export async function parseBattle() {
           branch.branches.push({ index: 0, text, content: actions.flat() });
         }
       }
-      if (branch.branches.length > 0) result[id].content.push(branch);
+      if (branch.branches.length > 0) {
+        const logic = buildLogicView([branch]);
+        result[id].content = logic.content;
+        result[id].effects = logic.effects;
+      }
 
       // 處理命名草稿
       const friendsName = friends.map((f) => CACHE.TERM.TEAM?.[f.id]).join('+');
