@@ -62,7 +62,7 @@ export async function parseCombatEffect(doExport = true) {
         if (!ov?._state) continue;
         const ovMeta = ctx.resolveEffectRef(ov._state);
         const tag = ctx.formatEffectTag(ovMeta, 'pre');
-        ctx.addBranch('Condition', `[%[*Custom.Player*][*Custom.Have*]${tag}%]`, [
+        ctx.addBranch('Condition', `[%[*Custom.Have*]${tag}%]`, [
           { form: 'effect', type: 'State', text: `[*EffectText.RoundOverride,${ov._rounds}*]` }
         ]);
       }

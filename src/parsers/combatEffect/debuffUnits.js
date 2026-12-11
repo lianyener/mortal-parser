@@ -20,7 +20,7 @@ export const DEBUFF_UNIT_HANDLERS = {
     ctx.addNode('Passive', {
       form: 'effect',
       type: 'Action',
-      text: `[*Custom.Player*][*EffectText.ActionFailure*]${formatPct(data._rate, true)}`
+      text: `[*EffectText.ActionFailure*]${formatPct(data._rate, true)}`
     });
   },
 
@@ -32,7 +32,7 @@ export const DEBUFF_UNIT_HANDLERS = {
     ctx.addNode('BeforeAction', {
       form: 'effect',
       type: 'Action',
-      text: `[*Custom.Player*][*EffectText.${key}*]`
+      text: `[*EffectText.${key}*]`
     });
   },
 
@@ -54,7 +54,7 @@ export const DEBUFF_UNIT_HANDLERS = {
     ctx.addNode('Passive', {
       form: 'effect',
       type: 'Damage',
-      text: `[*Custom.Player*][*EffectText.Damage*]-${formatPct(Math.abs(data._rate ?? 0))}`
+      text: `[*EffectText.Damage*]-${formatPct(Math.abs(data._rate ?? 0))}`
     });
   },
 
@@ -62,7 +62,7 @@ export const DEBUFF_UNIT_HANDLERS = {
     ctx.addNode('Passive', {
       form: 'effect',
       type: 'Damage',
-      text: `[*Custom.Enemy*][*EffectText.Damage*]-${formatPct(Math.abs(data._rate ?? 0))}`
+      text: `[*Custom.Opponent*][*EffectText.Damage*]-${formatPct(Math.abs(data._rate ?? 0))}`
     });
   },
 
@@ -82,7 +82,7 @@ export const DEBUFF_UNIT_HANDLERS = {
     ctx.addNode('Passive', {
       form: 'effect',
       type: 'Damage',
-      text: `[*EffectText.AccordingTo*]${relLabel}×${formatPct(data._rate ?? 0)}[*EffectText.Decrease*][*Custom.Player*][*EffectText.Damage*]`
+      text: `[*EffectText.AccordingTo*]${relLabel}×${formatPct(data._rate ?? 0)}[*EffectText.Decrease*][*EffectText.Damage*]`
     });
   },
 
@@ -91,7 +91,7 @@ export const DEBUFF_UNIT_HANDLERS = {
     ctx.addNode('Passive', {
       form: 'effect',
       type: 'Defence',
-      text: `[*Custom.Player*][*EffectText.Damaged*]${formatPct(data._rate, true)}`
+      text: `[*EffectText.Damaged*]${formatPct(data._rate, true)}`
     });
   },
 
@@ -109,7 +109,7 @@ export const DEBUFF_UNIT_HANDLERS = {
     ctx.addNode('BeforeAction', {
       form: 'effect',
       type: 'Damage',
-      text: `[*Custom.Player*][*EffectText.Lose*]${formatPct(data._rate)}[*CombatStat.cur-sp*]`
+      text: `[*EffectText.Lose*]${formatPct(data._rate)}[*CombatStat.cur-sp*]`
     });
   },
 
@@ -117,7 +117,7 @@ export const DEBUFF_UNIT_HANDLERS = {
     ctx.addNode('Passive', {
       form: 'effect',
       type: 'Stat',
-      text: '[*Custom.Player*][*EffectText.StopRestoreStamina*]'
+      text: '[*EffectText.StopRestoreStamina*]'
     });
   },
 
@@ -125,7 +125,7 @@ export const DEBUFF_UNIT_HANDLERS = {
     ctx.addNode('Passive', {
       form: 'effect',
       type: 'Damage',
-      text: `[*Custom.Player*][*EffectText.CostStaminaDamageHp,${formatPctVal(data._rate ?? 1)}*]`
+      text: `[*EffectText.CostStaminaDamageHp,${formatPctVal(data._rate ?? 1)}*]`
     });
   },
 

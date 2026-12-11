@@ -28,14 +28,14 @@ export const CONDITION_UNIT_HANDLERS = {
       {
         form: 'effect',
         type: 'Damage',
-        text: `${prob}[*EffectText.Deal*][*Custom.Enemy*]${dmg}[*EffectText.Damage*]${count}`
+        text: `${prob}[*EffectText.Deal*][*Custom.Opponent*]${dmg}[*EffectText.Damage*]${count}`
       }
     ];
     if ((data._poisonValue ?? 0) > 0) {
-      nodes.push({ form: 'effect', type: 'Stat', text: `[*Custom.Enemy*][*CombatStat.poison-value*]+${data._poisonValue}${count}` });
+      nodes.push({ form: 'effect', type: 'Stat', text: `[*Custom.Opponent*][*CombatStat.poison-value*]+${data._poisonValue}${count}` });
     }
     if ((data._paralyzedValue ?? 0) > 0) {
-      nodes.push({ form: 'effect', type: 'Stat', text: `[*Custom.Enemy*][*CombatStat.paralysis-value*]+${data._paralyzedValue}${count}` });
+      nodes.push({ form: 'effect', type: 'Stat', text: `[*Custom.Opponent*][*CombatStat.paralysis-value*]+${data._paralyzedValue}${count}` });
     }
     if (hasVfx(data._vfxItem)) nodes.push(vfxNode());
     ctx.addNode('AfterResult', nodes);
@@ -47,7 +47,7 @@ export const CONDITION_UNIT_HANDLERS = {
     ctx.addNode('BeforeAction', {
       form: 'effect',
       type: 'Damage',
-      text: `${prob}[*EffectText.Deal*][*Custom.Enemy*]${dmg}[*EffectText.Damage*]`
+      text: `${prob}[*EffectText.Deal*][*Custom.Opponent*]${dmg}[*EffectText.Damage*]`
     });
   },
 
@@ -58,7 +58,7 @@ export const CONDITION_UNIT_HANDLERS = {
       {
         form: 'effect',
         type: 'Damage',
-        text: `${prob}[*EffectText.Deal*][*Custom.Enemy*]${dmg}[*PlayerStat.sp*][*EffectText.Damage*]`
+        text: `${prob}[*EffectText.Deal*][*Custom.Opponent*]${dmg}[*PlayerStat.sp*][*EffectText.Damage*]`
       }
     ];
     for (const item of data._stateItem ?? []) {
@@ -79,12 +79,12 @@ export const CONDITION_UNIT_HANDLERS = {
       {
         index: 0,
         text: `[%[*EffectText.EveryRounds,${rounds}*]%]`,
-        content: [{ form: 'effect', type: 'Damage', text: `[*EffectText.Deal*][*Custom.Enemy*]${dmg2}[*EffectText.Damage*]` }]
+        content: [{ form: 'effect', type: 'Damage', text: `[*EffectText.Deal*][*Custom.Opponent*]${dmg2}[*EffectText.Damage*]` }]
       },
       {
         index: 0,
         text: '[*EffectText.Other*]',
-        content: [{ form: 'effect', type: 'Damage', text: `[*EffectText.Deal*][*Custom.Enemy*]${dmg1}[*EffectText.Damage*]` }]
+        content: [{ form: 'effect', type: 'Damage', text: `[*EffectText.Deal*][*Custom.Opponent*]${dmg1}[*EffectText.Damage*]` }]
       }
     ];
     if (hasVfx(data._vfxItem_1)) branches[0].content.push(vfxNode());
@@ -102,17 +102,17 @@ export const CONDITION_UNIT_HANDLERS = {
         text: `${prob}[*EffectText.Reflect,${formatPctVal(data._damageRate ?? 0)}*]`
       }
     ];
-    ctx.addBranch('Attacked', `[%[*Custom.Enemy*][*Custom.Use*]${actions}[*Custom.Hit*]%]`, nodes);
+    ctx.addBranch('Attacked', `[%[*Custom.Opponent*][*Custom.Use*]${actions}[*Custom.Hit*]%]`, nodes);
   },
 
   C_Attack_006: (data, ctx) => {
     const nodes = [];
     if (data._poison) {
-      nodes.push({ form: 'effect', type: 'Stat', text: `[*Custom.Enemy*][*CombatStat.poison-value*]${formatSigned(data._poison)}` });
+      nodes.push({ form: 'effect', type: 'Stat', text: `[*Custom.Opponent*][*CombatStat.poison-value*]${formatSigned(data._poison)}` });
     }
     if (data._paralyzed) {
       const dice = formatDice({ _base: data._paralyzed, _dice: data._dice_1 ?? 1, _sides: 6 });
-      nodes.push({ form: 'effect', type: 'Stat', text: `[*Custom.Enemy*][*CombatStat.paralysis-value*]+${dice}` });
+      nodes.push({ form: 'effect', type: 'Stat', text: `[*Custom.Opponent*][*CombatStat.paralysis-value*]+${dice}` });
     }
     if (hasVfx(data._vfxItem)) nodes.push(vfxNode());
     if (nodes.length === 0) return;
@@ -130,12 +130,12 @@ export const CONDITION_UNIT_HANDLERS = {
       {
         form: 'effect',
         type: 'Damage',
-        text: `${prob}[*EffectText.Deal*][*Custom.Enemy*]${dmg}[*EffectText.Damage*]`
+        text: `${prob}[*EffectText.Deal*][*Custom.Opponent*]${dmg}[*EffectText.Damage*]`
       },
       {
         form: 'effect',
         type: 'Action',
-        text: '[*Custom.Hit*]:[*Custom.Enemy*][*EffectText.StopAction*]'
+        text: '[*Custom.Hit*]:[*Custom.Opponent*][*EffectText.StopAction*]'
       }
     ];
     if (hasVfx(data._vfxItem)) nodes.push(vfxNode());
@@ -149,7 +149,7 @@ export const CONDITION_UNIT_HANDLERS = {
       {
         form: 'effect',
         type: 'Damage',
-        text: `${prob}[*EffectText.Deal*][*Custom.Enemy*]${dmg}[*EffectText.Damage*]`
+        text: `${prob}[*EffectText.Deal*][*Custom.Opponent*]${dmg}[*EffectText.Damage*]`
       }
     ];
     for (const item of data._stateItem ?? []) {
@@ -178,18 +178,18 @@ export const CONDITION_UNIT_HANDLERS = {
       {
         form: 'effect',
         type: 'Damage',
-        text: `${prob}[*EffectText.Deal*][*Custom.Enemy*]${dmg}[*EffectText.Damage*]${countText}${suffix}`
+        text: `${prob}[*EffectText.Deal*][*Custom.Opponent*]${dmg}[*EffectText.Damage*]${countText}${suffix}`
       }
     ];
     if (data._checkTargetKarma && data._karmaDiceStat) {
       nodes.push({
         form: 'effect',
         type: 'Damage',
-        text: `[*Custom.Enemy*][*EffectText.KarmaEvil*]:[*EffectText.Additional*]${formatDice(data._karmaDiceStat)}[*EffectText.Damage*]`
+        text: `[*Custom.Opponent*][*EffectText.KarmaEvil*]:[*EffectText.Additional*]${formatDice(data._karmaDiceStat)}[*EffectText.Damage*]`
       });
     }
     if ((data._addCombo ?? 0) > 0) {
-      nodes.push({ form: 'effect', type: 'Stat', text: `[*Custom.Player*][*CombatStat.combo*]+${data._addCombo}` });
+      nodes.push({ form: 'effect', type: 'Stat', text: `[*CombatStat.combo*]+${data._addCombo}` });
     }
     for (const item of data._stateItem ?? []) {
       nodes.push(...ctx.formatApplyState(item, { relDir: 'post' }));
@@ -212,26 +212,26 @@ export const CONDITION_UNIT_HANDLERS = {
       nodes.push({
         form: 'effect',
         type: 'Damage',
-        text: `${prob}[*EffectText.Deal*][*Custom.Enemy*]${formatDice(data._damageDice, 6)}[*EffectText.Damage*]${count}`
+        text: `${prob}[*EffectText.Deal*][*Custom.Opponent*]${formatDice(data._damageDice, 6)}[*EffectText.Damage*]${count}`
       });
     }
     if (data._usePoisonValue && data._poisonDice) {
       nodes.push({
         form: 'effect',
         type: 'Stat',
-        text: `[*Custom.Enemy*][*CombatStat.poison-value*]+${formatDice(data._poisonDice, 6)}`
+        text: `[*Custom.Opponent*][*CombatStat.poison-value*]+${formatDice(data._poisonDice, 6)}`
       });
     }
     if (data._useParalyzedValue && data._paralyzedDice) {
       nodes.push({
         form: 'effect',
         type: 'Stat',
-        text: `[*Custom.Enemy*][*CombatStat.paralysis-value*]+${formatDice(data._paralyzedDice, 6)}`
+        text: `[*Custom.Opponent*][*CombatStat.paralysis-value*]+${formatDice(data._paralyzedDice, 6)}`
       });
     }
     if (hasVfx(data._vfxItem)) nodes.push(vfxNode());
     if (nodes.length > 0) {
-      ctx.addBranch('Attacked', `[%[*Custom.Enemy*][*Custom.Use*]${actions}[*Custom.Hit*]%]`, nodes);
+      ctx.addBranch('Attacked', `[%[*Custom.Opponent*][*Custom.Use*]${actions}[*Custom.Hit*]%]`, nodes);
     }
   },
 
@@ -240,18 +240,18 @@ export const CONDITION_UNIT_HANDLERS = {
     if (data._targetActionType?.length) {
       const actions = actionListTerm(data._targetActionType);
       const prob = probPrefix(data._invalidRate ?? 1);
-      const nodes = [{ form: 'effect', type: 'Action', text: `${prob}[*Custom.Enemy*][*EffectText.InvalidateAction*]` }];
+      const nodes = [{ form: 'effect', type: 'Action', text: `${prob}[*Custom.Opponent*][*EffectText.InvalidateAction*]` }];
       if (data._shockEffect?._name) {
         const meta = ctx.resolveEffectRef(data._shockEffect);
         nodes.push({
           form: 'effect',
           type: 'State',
-          text: `${probPrefix(data._shockRate ?? 1)}[*Custom.Enemy*][*Custom.Add*]${ctx.formatEffectTag(meta, 'post')}`
+          text: `${ctx.hiddenMark(meta)}${probPrefix(data._shockRate ?? 1)}[*Custom.Opponent*][*Custom.Add*]${ctx.formatEffectTag(meta, 'post')}`
         });
       }
       if (data._invalidDialogs?.length) nodes.push(...(await ctx.formatDialogs(data._invalidDialogs)));
       if (hasVfx(data._invalidVfxItem)) nodes.push(vfxNode());
-      ctx.addBranch('AfterAction', `[%[*Custom.Enemy*][*Custom.Use*]${actions}%]`, nodes);
+      ctx.addBranch('AfterAction', `[%[*Custom.Opponent*][*Custom.Use*]${actions}%]`, nodes);
     }
     // 結算後：機率造成重擊傷害
     if ((data._damageRate ?? 0) > 0 && data._diceStat) {
@@ -259,7 +259,7 @@ export const CONDITION_UNIT_HANDLERS = {
         {
           form: 'effect',
           type: 'Damage',
-          text: `${probPrefix(data._damageRate)}[*EffectText.Deal*][*Custom.Enemy*]${formatDice(data._diceStat)}[*EffectText.Damage*]`
+          text: `${probPrefix(data._damageRate)}[*EffectText.Deal*][*Custom.Opponent*]${formatDice(data._diceStat)}[*EffectText.Damage*]`
         }
       ];
       if (hasVfx(data._vfxItem)) nodes.push(vfxNode());
@@ -274,7 +274,7 @@ export const CONDITION_UNIT_HANDLERS = {
       {
         form: 'effect',
         type: 'Damage',
-        text: `[*EffectText.Deal*][*Custom.Enemy*]${dmg}[*EffectText.Damage*]${dodge}`
+        text: `[*EffectText.Deal*][*Custom.Opponent*]${dmg}[*EffectText.Damage*]${dodge}`
       }
     ];
     if (data._stateEffect?._name) {
@@ -285,7 +285,7 @@ export const CONDITION_UNIT_HANDLERS = {
       nodes.push({
         form: 'effect',
         type: 'State',
-        text: `${rateFormula}[*Custom.Probability*]:[*Custom.Enemy*][*Custom.Add*]${ctx.formatEffectTag(meta, 'post')}${cap}`
+        text: `${ctx.hiddenMark(meta)}${rateFormula}[*Custom.Probability*]:[*Custom.Opponent*][*Custom.Add*]${ctx.formatEffectTag(meta, 'post')}${cap}`
       });
     }
     if (hasVfx(data._vfxItem)) nodes.push(vfxNode());
@@ -330,7 +330,7 @@ export const CONDITION_UNIT_HANDLERS = {
       {
         form: 'effect',
         type: 'State',
-        text: `${prob}${target}[*Custom.Add*]${ctx.formatEffectTag(meta, 'post')}${count}`
+        text: `${ctx.hiddenMark(meta)}${prob}${target}[*Custom.Add*]${ctx.formatEffectTag(meta, 'post')}${count}`
       }
     ];
     if (data._castVFX && hasVfx(data._caseVFXItem)) nodes.push(vfxNode());
@@ -344,21 +344,21 @@ export const CONDITION_UNIT_HANDLERS = {
     const hpMin = data._hpPctMin ?? 0;
     const hpMax = data._hpPctMax ?? 100;
     if (hpMin > 0 && hpMax < 100) {
-      conds.push(`[%[*Custom.Player*][*PlayerStat.hp*]${formatNum(hpMin)}%～${formatNum(hpMax)}%%]`);
+      conds.push(`[%[*PlayerStat.hp*]${formatNum(hpMin)}%～${formatNum(hpMax)}%%]`);
     } else if (hpMin > 0) {
-      conds.push(`[%[*Custom.Player*][*PlayerStat.hp*]≥${formatNum(hpMin)}%%]`);
+      conds.push(`[%[*PlayerStat.hp*]≥${formatNum(hpMin)}%%]`);
     } else if (hpMax < 100) {
-      conds.push(`[%[*Custom.Player*][*PlayerStat.hp*]≤${formatNum(hpMax)}%%]`);
+      conds.push(`[%[*PlayerStat.hp*]≤${formatNum(hpMax)}%%]`);
     }
-    if ((data._stamina ?? 0) > 0) conds.push(`[%[*Custom.Player*][*PlayerStat.sp*]≥${data._stamina}%]`);
-    if ((data._staminaLevel ?? 0) > 0) conds.push(`[%[*Custom.Player*][*CombatStat.stamina-level*]≥${data._staminaLevel}%]`);
-    if ((data._attackCombo ?? 0) > 0) conds.push(`[%[*Custom.Player*][*CombatStat.combo*]≥${data._attackCombo}%]`);
+    if ((data._stamina ?? 0) > 0) conds.push(`[%[*PlayerStat.sp*]≥${data._stamina}%]`);
+    if ((data._staminaLevel ?? 0) > 0) conds.push(`[%[*CombatStat.stamina-level*]≥${data._staminaLevel}%]`);
+    if ((data._attackCombo ?? 0) > 0) conds.push(`[%[*CombatStat.combo*]≥${data._attackCombo}%]`);
     if (data._lockCheck) conds.push('[%[*EffectText.NotLockUltimate*]%]');
     if (data._checkExistEffect && data._checkEffects?._name) {
       const cMeta = ctx.resolveEffectRef(data._checkEffects);
       const tag = ctx.formatEffectTag(cMeta, 'pre');
       const verb = data._checkIfExist ? '[*Custom.Have*]' : '[*EffectText.NotExist*]';
-      conds.push(`[%[*Custom.Player*]${verb}${tag}%]`);
+      conds.push(`[%${verb}${tag}%]`);
     }
 
     const meta = ctx.resolveEffectRef(data._effect);
@@ -366,7 +366,7 @@ export const CONDITION_UNIT_HANDLERS = {
     const node = {
       form: 'effect',
       type: 'State',
-      text: `[*Custom.Player*][*Custom.Add*]${ctx.formatEffectTag(meta, 'post')}${repeatMark}`
+      text: `${ctx.hiddenMark(meta)}[*Custom.Add*]${ctx.formatEffectTag(meta, 'post')}${repeatMark}`
     };
 
     if (conds.length > 0) {
@@ -402,7 +402,7 @@ export const CONDITION_UNIT_HANDLERS = {
     const node = {
       form: 'effect',
       type: 'State',
-      text: `[*Custom.Player*][*Custom.Add*]${ctx.formatEffectTag(targetMeta, 'post')}`
+      text: `${ctx.hiddenMark(targetMeta)}[*Custom.Add*]${ctx.formatEffectTag(targetMeta, 'post')}`
     };
 
     if (tags.length === 0) {
@@ -418,12 +418,12 @@ export const CONDITION_UNIT_HANDLERS = {
   C_Effect_005: (data, ctx) => {
     const conds = [];
     if (data._sourceActions?.length) {
-      conds.push(`[%[*Custom.Player*][*Custom.Use*]${actionListTerm(data._sourceActions)}%]`);
+      conds.push(`[%[*Custom.Use*]${actionListTerm(data._sourceActions)}%]`);
     }
     if (data._targetActions?.length) {
-      conds.push(`[%[*Custom.Enemy*][*Custom.Use*]${actionListTerm(data._targetActions)}%]`);
+      conds.push(`[%[*Custom.Opponent*][*Custom.Use*]${actionListTerm(data._targetActions)}%]`);
     }
-    const node = { form: 'effect', type: 'Action', text: '[*Custom.Enemy*][*EffectText.InvalidateAction*]' };
+    const node = { form: 'effect', type: 'Action', text: '[*Custom.Opponent*][*EffectText.InvalidateAction*]' };
     if (conds.length > 0) ctx.addBranch('AfterAction', conds.join('[*Custom.And*]'), [node]);
     else ctx.addNode('AfterAction', node);
   },
@@ -443,12 +443,14 @@ export const CONDITION_UNIT_HANDLERS = {
       const dmg = formatDice(data._damage);
       let statBonus = '';
       if (data._useStatAddition) {
-        statBonus = ` (+[*Custom.Player*]${statTerm(data._statType)}×${formatPct(data._rate ?? 1)})`;
+        statBonus = ` (+${statTerm(data._statType)}×${formatPct(data._rate ?? 1)})`;
       }
       nodes.push({
         form: 'effect',
         type: 'Damage',
-        text: `[*EffectText.Deal*]${target}${dmg}${dmgType}[*EffectText.Damage*]${statBonus}`
+        text: target
+          ? `[*EffectText.Deal*]${target}${dmg}${dmgType}[*EffectText.Damage*]${statBonus}`
+          : `[*EffectText.Lose*]${dmg}${dmgType}${statBonus}`
       });
     }
     if (data._castVFX && hasVfx(data._vfxItem)) nodes.push(vfxNode());
@@ -458,19 +460,19 @@ export const CONDITION_UNIT_HANDLERS = {
   C_Effect_007: withEffectBase((data) => {
     const nodes = [];
     if (data._poison) {
-      nodes.push({ form: 'effect', type: 'Stat', text: `[*Custom.Enemy*][*CombatStat.poison-value*]${formatSigned(data._poison)}` });
+      nodes.push({ form: 'effect', type: 'Stat', text: `[*Custom.Opponent*][*CombatStat.poison-value*]${formatSigned(data._poison)}` });
     }
     if (data._paralyzed) {
-      nodes.push({ form: 'effect', type: 'Stat', text: `[*Custom.Enemy*][*CombatStat.paralysis-value*]${formatSigned(data._paralyzed)}` });
+      nodes.push({ form: 'effect', type: 'Stat', text: `[*Custom.Opponent*][*CombatStat.paralysis-value*]${formatSigned(data._paralyzed)}` });
     }
     if (hasVfx(data._vfxItem)) nodes.push(vfxNode());
     return nodes;
   }),
 
   C_Effect_008: (data, ctx) => {
-    const node = { form: 'effect', type: 'Action', text: '[*Custom.Player*][*EffectText.InvalidateAction*]' };
+    const node = { form: 'effect', type: 'Action', text: '[*EffectText.InvalidateAction*]' };
     if (data._sourceActions?.length) {
-      ctx.addBranch('AfterAction', `[%[*Custom.Player*][*Custom.Use*]${actionListTerm(data._sourceActions)}%]`, [node]);
+      ctx.addBranch('AfterAction', `[%[*Custom.Use*]${actionListTerm(data._sourceActions)}%]`, [node]);
     } else {
       ctx.addNode('AfterAction', node);
     }
@@ -482,11 +484,11 @@ export const CONDITION_UNIT_HANDLERS = {
     const prob = probPrefix(data._castRate ?? 1);
     const count = (data._castCount ?? 1) > 1 ? `×${data._castCount}` : '';
     const target = charTerm(data._castType ?? '我方');
-    ctx.addBranch('AfterResult', '[%[*Custom.Player*][*Custom.Use*][*CombatAction.block*][*Custom.Success*]%][*Custom.And*][%[*Custom.Enemy*][*Custom.Use*][*CombatAction.any-attack*][*Custom.Hit*]%]', [
+    ctx.addBranch('AfterResult', '[%[*Custom.Use*][*CombatAction.block*][*Custom.Success*]%][*Custom.And*][%[*Custom.Opponent*][*Custom.Use*][*CombatAction.any-attack*][*Custom.Hit*]%]', [
       {
         form: 'effect',
         type: 'State',
-        text: `${prob}${target}[*Custom.Add*]${ctx.formatEffectTag(meta, 'post')}${count}`
+        text: `${ctx.hiddenMark(meta)}${prob}${target}[*Custom.Add*]${ctx.formatEffectTag(meta, 'post')}${count}`
       }
     ]);
   },
@@ -514,7 +516,7 @@ export const CONDITION_UNIT_HANDLERS = {
       {
         form: 'effect',
         type: 'State',
-        text: `[*CombatStat.combo*]×${formatPct(data._castRate ?? 1)}${subProb}[*Custom.Probability*]:${target}[*Custom.Add*]${ctx.formatEffectTag(meta, 'post')}`
+        text: `${ctx.hiddenMark(meta)}[*CombatStat.combo*]×${formatPct(data._castRate ?? 1)}${subProb}[*Custom.Probability*]:${target}[*Custom.Add*]${ctx.formatEffectTag(meta, 'post')}`
       }
     ];
   }),
@@ -551,7 +553,7 @@ export const CONDITION_UNIT_HANDLERS = {
       nodes.push({
         form: 'effect',
         type: 'State',
-        text: `${target}[*Custom.Remove*]${ctx.formatEffectTag(meta, 'pre')}`
+        text: `${ctx.hiddenMark(meta)}${target}[*Custom.Remove*]${ctx.formatEffectTag(meta, 'pre')}`
       });
     }
     return nodes;
@@ -572,7 +574,7 @@ export const CONDITION_UNIT_HANDLERS = {
     ctx.addNode('InitAction', {
       form: 'effect',
       type: 'Action',
-      text: `[*Custom.Player*]${orig}[*EffectText.RenameAction*]${newName}${suffix}`
+      text: `${orig}[*EffectText.RenameAction*]${newName}${suffix}`
     });
   },
 
@@ -583,7 +585,7 @@ export const CONDITION_UNIT_HANDLERS = {
       nodes.push({ form: 'effect', type: 'Damage', text: `[*EffectText.DamageHits,${data._damageCount}*]` });
     }
     nodes.push({ form: 'perform', type: 'Perform', text: '◇[*EffectText.OverrideAnim*]' });
-    ctx.addBranch('AfterAction', `[%[*Custom.Player*][*Custom.Use*]${actions}%]`, nodes);
+    ctx.addBranch('AfterAction', `[%[*Custom.Use*]${actions}%]`, nodes);
   },
 
   C_Effect_102: (data, ctx) => {
@@ -598,21 +600,21 @@ export const CONDITION_UNIT_HANDLERS = {
   },
 
   C_Effect_103: (data, ctx) => {
-    const nodes = [{ form: 'effect', type: 'Dialog', text: '[*Custom.Player*][*EffectText.SequentialTalk*]' }];
+    const nodes = [{ form: 'effect', type: 'Dialog', text: '[*EffectText.SequentialTalk*]' }];
     if (data._flag?._name) {
       const f = ctx.formatFlagEffect(data._flag, 1, '+');
       if (f) nodes.push(f);
     }
     if (data._talkKeys?.length) {
       for (const k of data._talkKeys) {
-        nodes.push({ form: 'perform', type: 'Dialog', text: `[*Custom.Player*][*DialogType.character*]「[*CombatTalking.${k}*]」` });
+        nodes.push({ form: 'perform', type: 'Dialog', text: `[*DialogType.character*]「[*CombatTalking.${k}*]」` });
       }
     }
     ctx.addNode('Passive', nodes);
   },
 
   C_Effect_104: withEffectBase((data) => [
-    { form: 'effect', type: 'Stat', text: `[*Custom.Player*][*PlayerStat.sp*]${formatSigned(data._restoreStamina ?? 0)}` }
+    { form: 'effect', type: 'Stat', text: `[*PlayerStat.sp*]${formatSigned(data._restoreStamina ?? 0)}` }
   ]),
 
   C_Effect_105: withEffectBase(async (data, ctx) => await ctx.formatDialogs(data._dialogs)),
@@ -630,7 +632,7 @@ export const CONDITION_UNIT_HANDLERS = {
     if (data._hitCondition === '對方命中') hitText = '[*Custom.Hit*]';
     else if (data._hitCondition === '對方未命中') hitText = '[*Custom.NotHit*]';
 
-    const innerCond = `[%[*Custom.Player*][*Custom.Use*][*CombatAction.block*]%][*Custom.And*][%[*Custom.Enemy*][*Custom.Use*]${counterActions}${hitText}%]`;
+    const innerCond = `[%[*Custom.Use*][*CombatAction.block*]%][*Custom.And*][%[*Custom.Opponent*][*Custom.Use*]${counterActions}${hitText}%]`;
     const prob = probPrefix(data._rate ?? 1);
     const dodge = data._checkDodge === false ? ' ([*EffectText.CannotDodge*])' : '';
     const nodes = [];
@@ -647,15 +649,15 @@ export const CONDITION_UNIT_HANDLERS = {
         nodes.push({
           form: 'effect',
           type: 'Damage',
-          text: `${prob}[*EffectText.Deal*][*Custom.Enemy*]${formatDice(data._damage)}${dmgType}[*EffectText.Damage*]${dodge}`
+          text: `${prob}[*EffectText.Deal*][*Custom.Opponent*]${formatDice(data._damage)}${dmgType}[*EffectText.Damage*]${dodge}`
         });
       }
     }
     if (data._usePoisonValue && data._poisonDice) {
-      nodes.push({ form: 'effect', type: 'Stat', text: `[*Custom.Enemy*][*CombatStat.poison-value*]+${formatDice(data._poisonDice)}` });
+      nodes.push({ form: 'effect', type: 'Stat', text: `[*Custom.Opponent*][*CombatStat.poison-value*]+${formatDice(data._poisonDice)}` });
     }
     if (data._useParalyzedValue && data._paralyzedDice) {
-      nodes.push({ form: 'effect', type: 'Stat', text: `[*Custom.Enemy*][*CombatStat.paralysis-value*]+${formatDice(data._paralyzedDice)}` });
+      nodes.push({ form: 'effect', type: 'Stat', text: `[*Custom.Opponent*][*CombatStat.paralysis-value*]+${formatDice(data._paralyzedDice)}` });
     }
     if (data._castVFX && hasVfx(data._vfxItem)) nodes.push(vfxNode());
     if (nodes.length === 0) return [];

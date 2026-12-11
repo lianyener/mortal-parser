@@ -16,8 +16,15 @@ export const TRIGGER_PHASE_MAP = {
   被攻擊後: 'Attacked'
 };
 
-// CombatCharacterType -> Term
+// CombatCharacterType -> 相對對象 Term（持有者本身省略，對方顯示「對方」）
 export function charTerm(type) {
+  if (type === '敵方' || type === 'Enemy') return '[*Custom.Opponent*]';
+  if (type === '雙方' || type === 'Both') return '[*Custom.Both*]';
+  return '';
+}
+
+// 絕對對象 Term（供 CombatEventAction 使用，固定指向玩家/敵人）
+function absCharTerm(type) {
   if (type === '敵方' || type === 'Enemy') return '[*Custom.Enemy*]';
   if (type === '雙方' || type === 'Both') return '[*Custom.Both*]';
   return '[*Custom.Player*]';
@@ -257,11 +264,12 @@ export function createEffectContext(effectId, metaIndex, sharedCaches) {
     addNode(phase, wrapCond(condText, nodes));
   };
 
+  const hiddenMark = (meta) => (meta && !meta.show ? '*' : '');
+
   const formatEffectTag = (meta, relDir = 'post') => {
     if (!meta) return '[*CombatSkill.Name.Unknown*]';
     if (relDir) addRel(relDir, { Effect: [meta.id] });
-    const hiddenMark = meta.show ? '' : '*';
-    return `${hiddenMark}${meta.label}`;
+    return meta.label;
   };
 
   const formatApplyState = (item, { relDir = 'post', verb = '[*Custom.Add*]', includeVfx = false } = {}) => {
@@ -269,11 +277,12 @@ export function createEffectContext(effectId, metaIndex, sharedCaches) {
     const meta = resolveEffectRef(item._effect);
     if (!meta) return [];
     const nodes = [];
+    const show = hiddenMark(meta);
     const prob = probPrefix(item._castRate ?? 1);
     const count = (item._castCount ?? 1) > 1 ? `×${item._castCount}` : '';
     const tag = formatEffectTag(meta, relDir);
     const target = charTerm(item._castType ?? '我方');
-    nodes.push({ form: 'effect', type: 'State', text: `${prob}${target}${verb}${tag}${count}` });
+    nodes.push({ form: 'effect', type: 'State', text: `${show}${prob}${target}${verb}${tag}${count}` });
     if (includeVfx && hasVfx(item._vfxItem)) nodes.push(vfxNode());
     return nodes;
   };
@@ -306,7 +315,7 @@ export function createEffectContext(effectId, metaIndex, sharedCaches) {
     return nodes;
   };
 
-  const formatDialogKeys = (keys, speaker = '[*Custom.Player*]') => {
+  const formatDialogKeys = (keys, speaker = '') => {
     if (!Array.isArray(keys) || keys.length === 0) return [];
     const valid = keys.filter(Boolean);
     if (valid.length === 0) return [];
@@ -344,6 +353,7 @@ export function createEffectContext(effectId, metaIndex, sharedCaches) {
     addRel,
     addNode,
     addBranch,
+    hiddenMark,
     formatEffectTag,
     formatApplyState,
     formatDialogs,
@@ -408,7 +418,7 @@ export async function parseCombatEventAction(actionRef, ctx) {
 
   switch (type) {
     case 'CombatEventActionCrazyMode':
-      return [{ form: 'effect', type: 'Action', text: `${charTerm(data._character)}[*Custom.ForceAction*]:${crazyModeTerm(data._mode)}` }];
+      return [{ form: 'effect', type: 'Action', text: `${absCharTerm(data._character)}[*Custom.ForceAction*]:${crazyModeTerm(data._mode)}` }];
     case 'CombatEventActionIdleRound':
       return [{ form: 'effect', type: 'Action', text: `[*Custom.Both*][*Custom.IdleRound,${data._rounds}*]` }];
     case 'CombatEventActionDialog':
@@ -431,7 +441,7 @@ export async function parseCombatEventAction(actionRef, ctx) {
       const vfx = data._useVFX ? '([*Custom.VFX*])' : '';
       const sign = data._value >= 0 ? '+' : '';
       const stat = `[*PlayerStat.${statTermMap[data._type] ?? 'Unknown'}*]`;
-      return [{ form: 'effect', type: 'Stat', text: `${charTerm(data._character)}${stat}${sign}${data._value}${unit}${vfx}` }];
+      return [{ form: 'effect', type: 'Stat', text: `${absCharTerm(data._character)}${stat}${sign}${data._value}${unit}${vfx}` }];
     }
     case 'CombatEventActionPunchSupport': {
       const meta = ctx.resolveEffectRef(data._support);
@@ -444,13 +454,13 @@ export async function parseCombatEventAction(actionRef, ctx) {
       return [{ form: 'effect', type: 'Action', text: `[*Label.Character,${charId}*][*Custom.RelationshipAttack*]${vfx}` }];
     }
     case 'CombatEventActionRemoveAllStateEffect':
-      return [{ form: 'effect', type: 'State', text: `${charTerm(data._character)}[*Custom.RemoveAllState*]` }];
+      return [{ form: 'effect', type: 'State', text: `${absCharTerm(data._character)}[*Custom.RemoveAllState*]` }];
     case 'CombatEventActionRemoveAllSupport':
       return [
         {
           form: 'effect',
           type: 'State',
-          text: `${charTerm(data._character)}${data._removeAll ? '[*Custom.RemoveAllSupport*]' : `[*Custom.RemoveRandomSupport,${data._count ?? '1'}*]`}`
+          text: `${absCharTerm(data._character)}${data._removeAll ? '[*Custom.RemoveAllSupport*]' : `[*Custom.RemoveRandomSupport,${data._count ?? '1'}*]`}`
         }
       ];
     case 'CombatEventActionSetStoryScript':
@@ -460,12 +470,12 @@ export async function parseCombatEventAction(actionRef, ctx) {
       const meta = ctx.resolveEffectRef(data._effect);
       const verb = `[*Custom.${stateTypeMap[data._type] ?? 'Unknown'}*]`;
       const tag = ctx.formatEffectTag(meta, data._type === '新增' ? 'post' : 'pre');
-      return [{ form: 'effect', type: 'State', text: `${charTerm(data._character)}${verb}${tag}` }];
+      return [{ form: 'effect', type: 'State', text: `${ctx.hiddenMark(meta)}${absCharTerm(data._character)}${verb}${tag}` }];
     }
     case 'CombatEventActionReduceEffectCount': {
       const meta = ctx.resolveEffectRef(data._effect);
       const tag = ctx.formatEffectTag(meta, 'pre');
-      return [{ form: 'effect', type: 'State', text: `${charTerm(data._character)}${tag}[*Custom.Reduce,${data._amount}*]` }];
+      return [{ form: 'effect', type: 'State', text: `${ctx.hiddenMark(meta)}${absCharTerm(data._character)}${tag}[*Custom.Reduce,${data._amount}*]` }];
     }
     case 'CombatEventActionShowImage':
       return [{ form: 'perform', type: 'Perform', text: '◇[*Custom.ShowImage*]' }];
