@@ -607,6 +607,14 @@
   "Story": {
     "A": "[*Custom.InvalidOption*]"
   },
+  "PlayerTalent": {
+    "Name": {
+      "6006": "爆藥"
+    },
+    "Desc": {
+      "6006": ""
+    }
+  },
   "Web": {
     "SiteTitle": "活俠傳事件分岐資料庫",
     "SiteDescription": "提供檢視遊戲劇本、事件、分歧與其關聯資訊的資料庫",
@@ -802,9 +810,9 @@
     "ShowInactive": "顯示無效",
     "HideInactive": "隱藏無效",
     "ActiveOnly": "僅有效",
-    "ShowHidden": "顯示無說明項目",
-    "HideHidden": "隱藏無說明項目",
-    "DisplayedOnly": "僅顯示有說明的項目",
+    "ShowHidden": "顯示不可見項目",
+    "HideHidden": "隱藏不可見項目",
+    "DisplayedOnly": "僅可見",
     "UnknownNode": "未知節點",
     "OpenInMainPage": "於主頁面開啟",
     "Close": "關閉",
