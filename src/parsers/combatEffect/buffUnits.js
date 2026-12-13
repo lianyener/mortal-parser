@@ -1,7 +1,9 @@
 import {
   charTerm,
-  statTerm,
+  statKey,
+  statKeyList,
   statListTerm,
+  formatScaleEffect,
   actionListTerm,
   attackFlagsTerm,
   crazyModeTerm,
@@ -15,24 +17,24 @@ import {
 } from './common.js';
 
 // Factory: 設定精通/戰術等級 (B_Stat_005/014/015/016/017)
-function makeSetLevelHandler(statKey) {
+function makeSetLevelHandler(statKeyName) {
   return (data, ctx) => {
     ctx.addNode('Passive', {
       form: 'effect',
       type: 'Stat',
-      text: `[*CombatStat.${statKey}*][*EffectText.SetTo*]${data._level}`
+      text: `[*EffectText.SetTo,CombatStat.${statKeyName},${data._level}*]`
     });
   };
 }
 
 // Factory: 精通/戰術等級提升數值 (B_Stat_006/018/019/020/021)
-function makeLevelBoostStatHandler(statKey) {
+function makeLevelBoostStatHandler(statKeyName) {
   return (data, ctx) => {
     const stats = statListTerm(data._relationStat);
     ctx.addNode('Passive', {
       form: 'effect',
       type: 'Stat',
-      text: `[*EffectText.PerLevel*][*CombatStat.${statKey}*]:${stats}${formatPct(data._rate, true)}`
+      text: `[*EffectText.PerLevel,CombatStat.${statKeyName}*]:${stats}${formatPct(data._rate, true)}`
     });
   };
 }
@@ -103,12 +105,12 @@ export const BUFF_UNIT_HANDLERS = {
 
   B_Damage_002: (data, ctx) => {
     const actions = actionListTerm(data._actionType);
-    const stat = statTerm(data._statType);
+    const srcKey = statKey(data._statType);
     ctx.addBranch('AfterAction', `[%[*Custom.Use*]${actions}%]`, [
       {
         form: 'effect',
         type: 'Damage',
-        text: `[*EffectText.AccordingTo*]${stat}(${formatPct(data._rate)})[*EffectText.Increase*][*EffectText.Damage*]`
+        text: `[*EffectText.ScaleIncrease,${srcKey},${formatPct(data._rate)},EffectText.Damage*]`
       }
     ]);
   },
@@ -124,7 +126,7 @@ export const BUFF_UNIT_HANDLERS = {
     ctx.addNode('Passive', {
       form: 'effect',
       type: 'Damage',
-      text: `[*EffectText.PerLevel*][*CombatStat.strategy-level*]:[*EffectText.Damage*]${formatPct(data._rate, true)}`
+      text: `[*EffectText.PerLevel,CombatStat.strategy-level*]:[*EffectText.Damage*]${formatPct(data._rate, true)}`
     });
   },
 
@@ -134,7 +136,7 @@ export const BUFF_UNIT_HANDLERS = {
       {
         form: 'effect',
         type: 'Damage',
-        text: `[*EffectText.AccordingTo*][*PlayerStat.disposition*](${formatPct(data._rate)})[*EffectText.Increase*][*EffectText.Damage*]`
+        text: `[*EffectText.ScaleIncrease,PlayerStat.disposition,${formatPct(data._rate)},EffectText.Damage*]`
       }
     ]);
   },
@@ -145,7 +147,7 @@ export const BUFF_UNIT_HANDLERS = {
       {
         form: 'effect',
         type: 'Damage',
-        text: `[*EffectText.AccordingTo*][*PlayerStat.sp*](${formatPct(data._rate)})[*EffectText.Increase*][*EffectText.Damage*]`
+        text: `[*EffectText.ScaleIncrease,PlayerStat.sp,${formatPct(data._rate)},EffectText.Damage*]`
       }
     ]);
   },
@@ -190,7 +192,7 @@ export const BUFF_UNIT_HANDLERS = {
       removeNodes.push({
         form: 'effect',
         type: 'Stat',
-        text: `[*EffectText.Restore*]${formatPct(data._resotreHealthRate)}[*CombatStat.max-hp*]`
+        text: `[*EffectText.Restore,${formatPct(data._resotreHealthRate)},CombatStat.max-hp*]`
       });
     }
     if (data._flagData?._name) {
@@ -265,7 +267,7 @@ export const BUFF_UNIT_HANDLERS = {
       nodes.push({
         form: 'effect',
         type: 'Stat',
-        text: `[*EffectText.Restore*]${formatPct(data._healthRate)}[*CombatStat.max-hp*]`
+        text: `[*EffectText.Restore,${formatPct(data._healthRate)},CombatStat.max-hp*]`
       });
     }
     if ((data._weaponValue ?? 0) > 0) {
@@ -307,7 +309,7 @@ export const BUFF_UNIT_HANDLERS = {
     ctx.addNode('BeforeAction', {
       form: 'effect',
       type: 'Stat',
-      text: `[*EffectText.PerLevel*][*CombatStat.strategy-level*]:[*PlayerStat.sp*]${formatSigned(data._rate ?? 1)}`
+      text: `[*EffectText.PerLevel,CombatStat.strategy-level*]:[*PlayerStat.sp*]${formatSigned(data._rate ?? 1)}`
     });
   },
 
@@ -346,26 +348,24 @@ export const BUFF_UNIT_HANDLERS = {
 
   // === B_Stat ===
   B_Stat_001: (data, ctx) => {
-    const srcStat = statTerm(data._statType);
+    const srcKey = statKey(data._statType);
     const dstChar = charTerm(data._character ?? '我方');
-    const dstStats = statListTerm(data._relationStat);
+    const dstKeys = statKeyList(data._relationStat);
     const rate = data._rate ?? 0;
-    const verb = rate >= 0 ? '[*EffectText.Increase*]' : '[*EffectText.Decrease*]';
     ctx.addNode('Passive', {
       form: 'effect',
       type: 'Stat',
-      text: `[*EffectText.AccordingTo*]${srcStat}(${formatPct(Math.abs(rate))})${verb}${dstChar}${dstStats}`
+      text: formatScaleEffect(srcKey, formatPct(Math.abs(rate)), dstKeys, { isIncrease: rate >= 0, dstChar })
     });
   },
 
   B_Stat_002: (data, ctx) => {
-    const srcStat = statTerm(data._statType);
+    const srcKey = statKey(data._statType);
     const rate = data._rate ?? 0;
-    const verb = rate >= 0 ? '[*EffectText.Increase*]' : '[*EffectText.Decrease*]';
     ctx.addNode('Init', {
       form: 'effect',
       type: 'Stat',
-      text: `[*EffectText.AccordingTo*]${srcStat}(${formatPct(Math.abs(rate))})${verb}[*PlayerStat.sp*]`
+      text: formatScaleEffect(srcKey, formatPct(Math.abs(rate)), 'PlayerStat.sp', { isIncrease: rate >= 0 })
     });
   },
 
@@ -380,16 +380,24 @@ export const BUFF_UNIT_HANDLERS = {
   },
 
   B_Stat_004: (data, ctx) => {
-    const profs = [];
-    if (data._confucianism) profs.push('[*CombatStat.confucianism*]');
-    if (data._buddhism) profs.push('[*CombatStat.buddhism*]');
-    if (data._taoism) profs.push('[*CombatStat.taoism*]');
-    if (data._xingyi) profs.push('[*CombatStat.xingyi*]');
+    const profKeys = [];
+    if (data._confucianism) profKeys.push('CombatStat.confucianism');
+    if (data._buddhism) profKeys.push('CombatStat.buddhism');
+    if (data._taoism) profKeys.push('CombatStat.taoism');
+    if (data._xingyi) profKeys.push('CombatStat.xingyi');
+    let perLevelText;
+    if (profKeys.length === 1) {
+      perLevelText = `[*EffectText.PerLevel,${profKeys[0]}*]`;
+    } else if (profKeys.length === 3 && !data._xingyi && data._confucianism && data._buddhism && data._taoism) {
+      perLevelText = '[*EffectText.PerLevel,CombatStat.three-teachings*]';
+    } else {
+      perLevelText = profKeys.map((k) => `[*EffectText.PerLevel,${k}*]`).join('、');
+    }
     const stats = statListTerm(data._statType);
     ctx.addNode('Passive', {
       form: 'effect',
       type: 'Stat',
-      text: `[*EffectText.PerLevel*]${profs.join('、')}:${stats}${formatPct(data._rate, true)}`
+      text: `${perLevelText}:${stats}${formatPct(data._rate, true)}`
     });
   },
 
@@ -400,20 +408,19 @@ export const BUFF_UNIT_HANDLERS = {
     ctx.addNode('Init', {
       form: 'effect',
       type: 'Stat',
-      text: `[*CombatStat.combo*][*EffectText.SetTo*]${data._combo ?? 0}`
+      text: `[*EffectText.SetTo,CombatStat.combo,${data._combo ?? 0}*]`
     });
   },
 
   B_Stat_008: (data, ctx) => {
-    const srcStat = data._statType === '毒藥' ? '[*CombatStat.poison-value*]' : '[*CombatStat.paralysis-value*]';
+    const srcKey = data._statType === '毒藥' ? 'CombatStat.poison-value' : 'CombatStat.paralysis-value';
     const dstChar = charTerm(data._character ?? '我方');
-    const dstStats = statListTerm(data._relationStat);
+    const dstKeys = statKeyList(data._relationStat);
     const rate = data._rate ?? 0;
-    const verb = rate >= 0 ? '[*EffectText.Increase*]' : '[*EffectText.Decrease*]';
     ctx.addNode('BeforeAction', {
       form: 'effect',
       type: 'Stat',
-      text: `[*EffectText.AccordingTo*]${srcStat}(${formatPct(Math.abs(rate))})${verb}${dstChar}${dstStats}`
+      text: formatScaleEffect(srcKey, formatPct(Math.abs(rate)), dstKeys, { isIncrease: rate >= 0, dstChar })
     });
   },
 
@@ -451,16 +458,15 @@ export const BUFF_UNIT_HANDLERS = {
   },
 
   B_Stat_012: (data, ctx) => {
-    const srcStats = statListTerm(data._statTypes);
+    const srcKeys = statKeyList(data._statTypes);
     const dstChar = charTerm(data._character ?? '我方');
-    const dstStats = statListTerm(data._relationStat);
+    const dstKeys = statKeyList(data._relationStat);
     const rate = data._rate ?? 0;
-    const verb = rate >= 0 ? '[*EffectText.Increase*]' : '[*EffectText.Decrease*]';
-    ctx.addNode('Passive', {
-      form: 'effect',
-      type: 'Stat',
-      text: `[*EffectText.AccordingTo*]${srcStats}(${formatPct(Math.abs(rate))})${verb}${dstChar}${dstStats}`
-    });
+    const text =
+      srcKeys.length === 1
+        ? formatScaleEffect(srcKeys[0], formatPct(Math.abs(rate)), dstKeys, { isIncrease: rate >= 0, dstChar })
+        : `[*EffectText.AccordingTo*]${srcKeys.map((k) => `[*${k}*]`).join('、')}(${formatPct(Math.abs(rate))}):${dstChar}${dstKeys.map((k) => `[*${k}*]`).join('、')}${rate >= 0 ? '[*EffectText.StatUp*]' : '[*EffectText.StatDown*]'}`;
+    ctx.addNode('Passive', { form: 'effect', type: 'Stat', text });
   },
 
   B_Stat_013: (data, ctx) => {
@@ -491,48 +497,56 @@ export const BUFF_UNIT_HANDLERS = {
   },
 
   B_Stat_024: (data, ctx) => {
-    const stats = statListTerm(data._relationStat);
+    const dstKeys = statKeyList(data._relationStat);
     const rate = data._rate ?? 0;
-    const verb = rate >= 0 ? '[*EffectText.Increase*]' : '[*EffectText.Decrease*]';
     ctx.addNode('Passive', {
       form: 'effect',
       type: 'Stat',
-      text: `[*EffectText.AccordingTo*][*CombatStat.total-martial*](${formatPct(Math.abs(rate))})${verb}${stats}`
+      text: formatScaleEffect('CombatStat.total-martial', formatPct(Math.abs(rate)), dstKeys, { isIncrease: rate >= 0 })
     });
   },
 
   B_Stat_025: (data, ctx) => {
     const target = charTerm(data._character ?? '我方');
-    const stats = statListTerm(data._relationStat);
+    const dstKeys = statKeyList(data._relationStat);
     ctx.addNode('BeforeAction', {
       form: 'effect',
       type: 'Stat',
-      text: `[*EffectText.AccordingTo*]${target}[*CombatStat.lost-hp*]×${formatPct(data._rate)}[*EffectText.Increase*]${target}${stats}`
+      text: formatScaleEffect('CombatStat.lost-hp', formatPct(data._rate), dstKeys, { isIncrease: true, dstChar: target })
     });
   },
 
   B_Stat_026: (data, ctx) => {
-    const srcChar = charTerm(data._checkTarget ?? '我方');
-    const srcStat = statTerm(data._statType);
-    const srcExpr = data._useComplement ? `(100-${srcChar}${srcStat})` : `${srcChar}${srcStat}`;
+    const isEnemyCheck = data._checkTarget === '敵方' || data._checkTarget === 'Enemy';
+    const srcKey = statKey(data._statType);
     const dstChar = charTerm(data._castTarget ?? '我方');
-    const dstStats = statListTerm(data._relationStat);
+    const dstKeys = statKeyList(data._relationStat);
     const rate = data._rate ?? 0;
-    const verb = rate >= 0 ? '[*EffectText.Increase*]' : '[*EffectText.Decrease*]';
+    const pct = formatPct(Math.abs(rate));
     const cap = (data._maxValue ?? 0) > 0 ? ` ([*EffectText.Max,${data._maxValue}*])` : '';
     const phase = data._updateEveryRound ? 'BeforeAction' : 'Passive';
-    ctx.addNode(phase, {
-      form: 'effect',
-      type: 'Stat',
-      text: `[*EffectText.AccordingTo*]${srcExpr}×${formatPct(Math.abs(rate))}${verb}${dstChar}${dstStats}${cap}`
-    });
+
+    let body;
+    if (data._useComplement && !dstChar && dstKeys.length === 1) {
+      const tpl = isEnemyCheck
+        ? rate >= 0
+          ? 'ScaleOpponentComplementIncrease'
+          : 'ScaleOpponentComplementDecrease'
+        : rate >= 0
+          ? 'ScaleComplementIncrease'
+          : 'ScaleComplementDecrease';
+      body = `[*EffectText.${tpl},${srcKey},${pct},${dstKeys[0]}*]`;
+    } else {
+      body = formatScaleEffect(srcKey, pct, dstKeys, { isIncrease: rate >= 0, dstChar });
+    }
+    ctx.addNode(phase, { form: 'effect', type: 'Stat', text: `${body}${cap}` });
   },
 
   B_Stat_027: (data, ctx) => {
     ctx.addNode('Passive', {
       form: 'effect',
       type: 'Stat',
-      text: `[*EffectText.Additional*][*CombatStat.combo*]${formatSigned(data._addCombo ?? 1)}`
+      text: `[*EffectText.AdditionalCombo,${formatSigned(data._addCombo ?? 1)}*]`
     });
   },
 
@@ -540,7 +554,7 @@ export const BUFF_UNIT_HANDLERS = {
     ctx.addNode('Passive', {
       form: 'effect',
       type: 'Stat',
-      text: `[*EffectText.AccordingTo*][*CombatStat.total-martial*]÷${data._max ?? 350}×${formatPct(data._rate ?? 1)}[*EffectText.Increase*][*CombatStat.intention*]`
+      text: `[*EffectText.ScaleRatioIncrease,CombatStat.total-martial,${data._max ?? 350},${formatPct(data._rate ?? 1)},CombatStat.intention*]`
     });
   },
 

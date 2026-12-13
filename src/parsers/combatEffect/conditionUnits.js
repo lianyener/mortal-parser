@@ -1,11 +1,12 @@
 import {
   TRIGGER_PHASE_MAP,
+  charKey,
   charTerm,
   statTerm,
-  actionTerm,
+  actionKey,
   actionListTerm,
   attackFlagsTerm,
-  damageTypeTerm,
+  damageTypeKey,
   formatNum,
   formatPct,
   formatPctVal,
@@ -28,7 +29,7 @@ export const CONDITION_UNIT_HANDLERS = {
       {
         form: 'effect',
         type: 'Damage',
-        text: `${prob}[*EffectText.Deal*][*Custom.Opponent*]${dmg}[*EffectText.Damage*]${count}`
+        text: `${prob}[*EffectText.DealDamage,Custom.Opponent,${dmg}*]${count}`
       }
     ];
     if ((data._poisonValue ?? 0) > 0) {
@@ -47,7 +48,7 @@ export const CONDITION_UNIT_HANDLERS = {
     ctx.addNode('BeforeAction', {
       form: 'effect',
       type: 'Damage',
-      text: `${prob}[*EffectText.Deal*][*Custom.Opponent*]${dmg}[*EffectText.Damage*]`
+      text: `${prob}[*EffectText.DealDamage,Custom.Opponent,${dmg}*]`
     });
   },
 
@@ -58,7 +59,7 @@ export const CONDITION_UNIT_HANDLERS = {
       {
         form: 'effect',
         type: 'Damage',
-        text: `${prob}[*EffectText.Deal*][*Custom.Opponent*]${dmg}[*PlayerStat.sp*][*EffectText.Damage*]`
+        text: `${prob}[*EffectText.DealStatDamage,Custom.Opponent,${dmg},PlayerStat.sp*]`
       }
     ];
     for (const item of data._stateItem ?? []) {
@@ -79,12 +80,12 @@ export const CONDITION_UNIT_HANDLERS = {
       {
         index: 0,
         text: `[%[*EffectText.EveryRounds,${rounds}*]%]`,
-        content: [{ form: 'effect', type: 'Damage', text: `[*EffectText.Deal*][*Custom.Opponent*]${dmg2}[*EffectText.Damage*]` }]
+        content: [{ form: 'effect', type: 'Damage', text: `[*EffectText.DealDamage,Custom.Opponent,${dmg2}*]` }]
       },
       {
         index: 0,
         text: '[*EffectText.Other*]',
-        content: [{ form: 'effect', type: 'Damage', text: `[*EffectText.Deal*][*Custom.Opponent*]${dmg1}[*EffectText.Damage*]` }]
+        content: [{ form: 'effect', type: 'Damage', text: `[*EffectText.DealDamage,Custom.Opponent,${dmg1}*]` }]
       }
     ];
     if (hasVfx(data._vfxItem_1)) branches[0].content.push(vfxNode());
@@ -130,7 +131,7 @@ export const CONDITION_UNIT_HANDLERS = {
       {
         form: 'effect',
         type: 'Damage',
-        text: `${prob}[*EffectText.Deal*][*Custom.Opponent*]${dmg}[*EffectText.Damage*]`
+        text: `${prob}[*EffectText.DealDamage,Custom.Opponent,${dmg}*]`
       },
       {
         form: 'effect',
@@ -149,7 +150,7 @@ export const CONDITION_UNIT_HANDLERS = {
       {
         form: 'effect',
         type: 'Damage',
-        text: `${prob}[*EffectText.Deal*][*Custom.Opponent*]${dmg}[*EffectText.Damage*]`
+        text: `${prob}[*EffectText.DealDamage,Custom.Opponent,${dmg}*]`
       }
     ];
     for (const item of data._stateItem ?? []) {
@@ -178,14 +179,14 @@ export const CONDITION_UNIT_HANDLERS = {
       {
         form: 'effect',
         type: 'Damage',
-        text: `${prob}[*EffectText.Deal*][*Custom.Opponent*]${dmg}[*EffectText.Damage*]${countText}${suffix}`
+        text: `${prob}[*EffectText.DealDamage,Custom.Opponent,${dmg}*]${countText}${suffix}`
       }
     ];
     if (data._checkTargetKarma && data._karmaDiceStat) {
       nodes.push({
         form: 'effect',
         type: 'Damage',
-        text: `[*Custom.Opponent*][*EffectText.KarmaEvil*]:[*EffectText.Additional*]${formatDice(data._karmaDiceStat)}[*EffectText.Damage*]`
+        text: `[*Custom.Opponent*][*EffectText.KarmaEvil*]:[*EffectText.AdditionalDamage,${formatDice(data._karmaDiceStat)}*]`
       });
     }
     if ((data._addCombo ?? 0) > 0) {
@@ -212,7 +213,7 @@ export const CONDITION_UNIT_HANDLERS = {
       nodes.push({
         form: 'effect',
         type: 'Damage',
-        text: `${prob}[*EffectText.Deal*][*Custom.Opponent*]${formatDice(data._damageDice, 6)}[*EffectText.Damage*]${count}`
+        text: `${prob}[*EffectText.DealDamage,Custom.Opponent,${formatDice(data._damageDice, 6)}*]${count}`
       });
     }
     if (data._usePoisonValue && data._poisonDice) {
@@ -259,7 +260,7 @@ export const CONDITION_UNIT_HANDLERS = {
         {
           form: 'effect',
           type: 'Damage',
-          text: `${probPrefix(data._damageRate)}[*EffectText.Deal*][*Custom.Opponent*]${formatDice(data._diceStat)}[*EffectText.Damage*]`
+          text: `${probPrefix(data._damageRate)}[*EffectText.DealDamage,Custom.Opponent,${formatDice(data._diceStat)}*]`
         }
       ];
       if (hasVfx(data._vfxItem)) nodes.push(vfxNode());
@@ -274,7 +275,7 @@ export const CONDITION_UNIT_HANDLERS = {
       {
         form: 'effect',
         type: 'Damage',
-        text: `[*EffectText.Deal*][*Custom.Opponent*]${dmg}[*EffectText.Damage*]${dodge}`
+        text: `[*EffectText.DealDamage,Custom.Opponent,${dmg}*]${dodge}`
       }
     ];
     if (data._stateEffect?._name) {
@@ -296,14 +297,14 @@ export const CONDITION_UNIT_HANDLERS = {
     const target = charTerm(data._castType ?? '敵方');
     const prob = probPrefix(data._rate ?? 1);
     const isHp = (data._damageType ?? '血量') === '血量';
-    const baseStat =
+    const baseStatKey =
       data._percentageBase === '當前值'
         ? isHp
-          ? '[*CombatStat.cur-hp*]'
-          : '[*CombatStat.cur-sp*]'
+          ? 'CombatStat.cur-hp'
+          : 'CombatStat.cur-sp'
         : isHp
-          ? '[*CombatStat.max-hp*]'
-          : '[*CombatStat.max-sp*]';
+          ? 'CombatStat.max-hp'
+          : 'CombatStat.max-sp';
     const extras = [];
     if ((data._minDamage ?? 0) > 1) extras.push(`[*EffectText.Min,${data._minDamage}*]`);
     if (data._nonLethal) extras.push('[*EffectText.NonLethal*]');
@@ -312,7 +313,7 @@ export const CONDITION_UNIT_HANDLERS = {
       {
         form: 'effect',
         type: 'Damage',
-        text: `${prob}${target}[*EffectText.Lose*]${formatPct(data._percentage)}${baseStat}${suffix}`
+        text: `${prob}${target}[*EffectText.Lose,${formatPct(data._percentage)},${baseStatKey}*]${suffix}`
       }
     ];
     if (hasVfx(data._vfxItem)) nodes.push(vfxNode());
@@ -357,8 +358,11 @@ export const CONDITION_UNIT_HANDLERS = {
     if (data._checkExistEffect && data._checkEffects?._name) {
       const cMeta = ctx.resolveEffectRef(data._checkEffects);
       const tag = ctx.formatEffectTag(cMeta, 'pre');
-      const verb = data._checkIfExist ? '[*Custom.Have*]' : '[*EffectText.NotExist*]';
-      conds.push(`[%${verb}${tag}%]`);
+      if (data._checkIfExist) {
+        conds.push(`[%[*Custom.Have*]${tag}%]`);
+      } else {
+        conds.push(`[%[*EffectText.NotExist,${cMeta.state},${cMeta.id}*]%]`);
+      }
     }
 
     const meta = ctx.resolveEffectRef(data._effect);
@@ -379,17 +383,18 @@ export const CONDITION_UNIT_HANDLERS = {
   C_Effect_003: withEffectBase((data, ctx) => {
     if (!data._effect?._name) return [];
     const meta = ctx.resolveEffectRef(data._effect);
+    ctx.formatEffectTag(meta, 'post');
     const target = charTerm(data._character ?? '我方');
     const triggers = (data._effectTrigger ?? [])
       .map((t) => `[*EffectPhase.${TRIGGER_PHASE_MAP[t] ?? 'AfterResult'}*]`)
       .join('、');
     const triggerText = triggers ? `(${triggers})` : '';
-    const removeText = data._remove ? '[*EffectText.AndRemove*]' : '';
+    const tpl = data._remove ? 'TriggerEffectAndRemove' : 'TriggerEffect';
     return [
       {
         form: 'effect',
         type: 'State',
-        text: `[*EffectText.TriggerEffect*]${target}${ctx.formatEffectTag(meta, 'post')}${triggerText}${removeText}`
+        text: `${target}[*EffectText.${tpl},${meta.state},${meta.id}*]${triggerText}`
       }
     ];
   }),
@@ -397,7 +402,8 @@ export const CONDITION_UNIT_HANDLERS = {
   C_Effect_004: (data, ctx) => {
     if (!data._effect?._name) return;
     const checkChar = charTerm(data._character ?? '我方');
-    const tags = (data._existEffects ?? []).map((e) => ctx.formatEffectTag(ctx.resolveEffectRef(e), 'pre')).filter(Boolean);
+    const checkMetas = (data._existEffects ?? []).map((e) => ctx.resolveEffectRef(e)).filter(Boolean);
+    const tags = checkMetas.map((m) => ctx.formatEffectTag(m, 'pre'));
     const targetMeta = ctx.resolveEffectRef(data._effect);
     const node = {
       form: 'effect',
@@ -405,14 +411,17 @@ export const CONDITION_UNIT_HANDLERS = {
       text: `${ctx.hiddenMark(targetMeta)}[*Custom.Add*]${ctx.formatEffectTag(targetMeta, 'post')}`
     };
 
-    if (tags.length === 0) {
+    if (checkMetas.length === 0) {
       if (data._reverseCheck) ctx.addNode('InitAction', node);
       return;
     }
 
-    const verb = data._reverseCheck ? '[*EffectText.NotExist*]' : '[*Custom.Have*]';
-    const joiner = data._reverseCheck ? '[*Custom.Or*]' : '[*Custom.And*]';
-    ctx.addBranch('InitAction', `[%${checkChar}${verb}${tags.join(joiner)}%]`, [node]);
+    if (data._reverseCheck) {
+      const notExistCond = checkMetas.map((m) => `[%${checkChar}[*EffectText.NotExist,${m.state},${m.id}*]%]`).join('[*Custom.And*]');
+      ctx.addBranch('InitAction', notExistCond, [node]);
+    } else {
+      ctx.addBranch('InitAction', `[%${checkChar}[*Custom.Have*]${tags.join('[*Custom.And*]')} %]`.replace(' %]', '%]'), [node]);
+    }
   },
 
   C_Effect_005: (data, ctx) => {
@@ -429,15 +438,16 @@ export const CONDITION_UNIT_HANDLERS = {
   },
 
   C_Effect_006: withEffectBase((data, ctx) => {
+    const tKey = charKey(data._castType ?? '我方');
     const target = charTerm(data._castType ?? '我方');
-    const dmgType = damageTypeTerm(data._damageType);
+    const dmgKey = damageTypeKey(data._damageType);
     const nodes = [];
     if (data._usePercentageDamage) {
-      const curStat = (data._damageType ?? '血量') === '血量' ? '[*CombatStat.cur-hp*]' : '[*CombatStat.cur-sp*]';
+      const curStatKey = (data._damageType ?? '血量') === '血量' ? 'CombatStat.cur-hp' : 'CombatStat.cur-sp';
       nodes.push({
         form: 'effect',
         type: 'Damage',
-        text: `${target}[*EffectText.Lose*]${formatPct(data._percentageDamage)}${curStat}`
+        text: `${target}[*EffectText.Lose,${formatPct(data._percentageDamage)},${curStatKey}*]`
       });
     } else {
       const dmg = formatDice(data._damage);
@@ -448,9 +458,9 @@ export const CONDITION_UNIT_HANDLERS = {
       nodes.push({
         form: 'effect',
         type: 'Damage',
-        text: target
-          ? `[*EffectText.Deal*]${target}${dmg}${dmgType}[*EffectText.Damage*]${statBonus}`
-          : `[*EffectText.Lose*]${dmg}${dmgType}${statBonus}`
+        text: tKey
+          ? `[*EffectText.DealStatDamage,${tKey},${dmg},${dmgKey}*]${statBonus}`
+          : `[*EffectText.Lose,${dmg},${dmgKey}*]${statBonus}`
       });
     }
     if (data._castVFX && hasVfx(data._vfxItem)) nodes.push(vfxNode());
@@ -560,8 +570,8 @@ export const CONDITION_UNIT_HANDLERS = {
   }),
 
   C_Effect_100: (data, ctx) => {
-    const orig = actionTerm(data._actionType);
-    const newName = data._name ? `[*CombatAction.${data._name}*]` : '[*Custom.Unknown*]';
+    const origKey = actionKey(data._actionType);
+    const newKey = data._name ? `CombatAction.${data._name}` : 'Custom.Unknown';
     const extras = [];
     if (data._consumeAllStamina) {
       extras.push('[*EffectText.ConsumeAllStamina*]');
@@ -574,7 +584,7 @@ export const CONDITION_UNIT_HANDLERS = {
     ctx.addNode('InitAction', {
       form: 'effect',
       type: 'Action',
-      text: `${orig}[*EffectText.RenameAction*]${newName}${suffix}`
+      text: `[*EffectText.RenameAction,${origKey},${newKey}*]${suffix}`
     });
   },
 
@@ -592,10 +602,11 @@ export const CONDITION_UNIT_HANDLERS = {
     const target = charTerm(data._castType ?? '我方');
     const effectKey = data._mode === 1 ? 'D005' : 'B001';
     const meta = ctx.resolveEffectByKey(effectKey);
+    ctx.formatEffectTag(meta, 'post');
     ctx.addNode('Passive', {
       form: 'effect',
       type: 'State',
-      text: `${target}[*EffectText.CurseSideEffect*]${ctx.formatEffectTag(meta, 'post')}`
+      text: `${target}[*EffectText.CurseSideEffect,${meta.state},${meta.id}*]`
     });
   },
 
@@ -638,7 +649,7 @@ export const CONDITION_UNIT_HANDLERS = {
     const nodes = [];
 
     if (data._useDamage) {
-      const dmgType = damageTypeTerm(data._damageType);
+      const dmgKey = damageTypeKey(data._damageType);
       if (data._damageMode === '反彈對方傷害') {
         nodes.push({
           form: 'effect',
@@ -649,7 +660,7 @@ export const CONDITION_UNIT_HANDLERS = {
         nodes.push({
           form: 'effect',
           type: 'Damage',
-          text: `${prob}[*EffectText.Deal*][*Custom.Opponent*]${formatDice(data._damage)}${dmgType}[*EffectText.Damage*]${dodge}`
+          text: `${prob}[*EffectText.DealStatDamage,Custom.Opponent,${formatDice(data._damage)},${dmgKey}*]${dodge}`
         });
       }
     }

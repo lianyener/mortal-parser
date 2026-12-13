@@ -4,6 +4,7 @@ import { loadCache } from '../../core/cacheLoader.js';
 import { mergeRelation } from '../../core/relation.js';
 import { buildLogicView } from '../../core/logicView.js';
 import { PHASE_ORDER, createEffectContext } from './common.js';
+import { buildEffectNameDraft } from './nameDraft.js';
 import { BUFF_UNIT_HANDLERS } from './buffUnits.js';
 import { DEBUFF_UNIT_HANDLERS } from './debuffUnits.js';
 import { CONDITION_UNIT_HANDLERS } from './conditionUnits.js';
@@ -177,11 +178,14 @@ export async function parseCombatEffect(doExport = true) {
 
   fullResult = sortKeys(fullResult);
   logicResult = sortKeys(logicResult);
+
+  // 產出缺少 Name 或 Desc 的效果命名草稿
+  const nameDraft = await buildEffectNameDraft({ rawList, logicResult, directPostEffects, metaIndex });
   writeLog('log', '"Combat Effect" parsed successfully!');
 
-  // 輸出一般版與完整版
+  // 輸出一般版、完整版與命名草稿
   if (doExport) {
-    await Promise.all([exportJson(logicResult, 'effect'), exportJson(fullResult, 'effectFull')]);
+    await Promise.all([exportJson(logicResult, 'effect'), exportJson(fullResult, 'effectFull'), exportJson(nameDraft, 'effectName')]);
   }
   CACHE.EFFECT = logicResult;
   CACHE.EFFECT_FULL = fullResult;

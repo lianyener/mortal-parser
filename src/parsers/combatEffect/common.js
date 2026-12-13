@@ -16,11 +16,16 @@ export const TRIGGER_PHASE_MAP = {
   被攻擊後: 'Attacked'
 };
 
-// CombatCharacterType -> 相對對象 Term（持有者本身省略，對方顯示「對方」）
-export function charTerm(type) {
-  if (type === '敵方' || type === 'Enemy') return '[*Custom.Opponent*]';
-  if (type === '雙方' || type === 'Both') return '[*Custom.Both*]';
+// CombatCharacterType -> 相對對象 Key / Term（持有者本身省略，對方顯示「對方」）
+export function charKey(type) {
+  if (type === '敵方' || type === 'Enemy') return 'Custom.Opponent';
+  if (type === '雙方' || type === 'Both') return 'Custom.Both';
   return '';
+}
+
+export function charTerm(type) {
+  const key = charKey(type);
+  return key ? `[*${key}*]` : '';
 }
 
 // 絕對對象 Term（供 CombatEventAction 使用，固定指向玩家/敵人）
@@ -72,22 +77,47 @@ const COMBAT_STAT_MAP = {
 
 const SIX_STATS = ['體力', '內力', '輕功', '暗器', '拳掌', '刀劍'];
 
+export function statKey(statType) {
+  const key = COMBAT_STAT_MAP[statType];
+  return key ? `CombatStat.${key}` : 'Custom.Unknown';
+}
+
 export function statTerm(statType) {
   const key = COMBAT_STAT_MAP[statType];
   if (key) return `[*CombatStat.${key}*]`;
   return statType ?? '[*Custom.Unknown*]';
 }
 
-export function statListTerm(statTypes) {
-  if (!Array.isArray(statTypes) || statTypes.length === 0) return '[*Custom.Unknown*]';
+export function statKeyList(statTypes) {
+  if (!Array.isArray(statTypes) || statTypes.length === 0) return ['Custom.Unknown'];
   const unique = [...new Set(statTypes)];
-  // 若剛好包含完整六維，收合顯示以提升可讀性
   if (SIX_STATS.every((s) => unique.includes(s))) {
     const rest = unique.filter((s) => !SIX_STATS.includes(s));
-    const list = ['[*CombatStat.six-stats*]', ...rest.map(statTerm)];
-    return list.join('、');
+    return ['CombatStat.six-stats', ...rest.map(statKey)];
   }
-  return unique.map(statTerm).join('、');
+  return unique.map(statKey);
+}
+
+export function statListTerm(statTypes) {
+  return statKeyList(statTypes)
+    .map((k) => `[*${k}*]`)
+    .join('、');
+}
+
+// 組合「依 X (rate) 提升/降低 Y」的多語系參數化句型
+export function formatScaleEffect(srcKey, rateStr, dstKeys, { isIncrease = true, dstChar = '' } = {}) {
+  const keys = Array.isArray(dstKeys) ? dstKeys : [dstKeys];
+  if (!dstChar) {
+    if (keys.length === 1) {
+      return `[*EffectText.${isIncrease ? 'ScaleIncrease' : 'ScaleDecrease'},${srcKey},${rateStr},${keys[0]}*]`;
+    }
+    if (keys.length === 2) {
+      return `[*EffectText.${isIncrease ? 'ScaleIncrease2' : 'ScaleDecrease2'},${srcKey},${rateStr},${keys[0]},${keys[1]}*]`;
+    }
+  }
+  const dstText = keys.map((k) => `[*${k}*]`).join('、');
+  const verb = isIncrease ? '[*EffectText.StatUp*]' : '[*EffectText.StatDown*]';
+  return `[*EffectText.AccordingToRate,${srcKey},${rateStr}*]:${dstChar}${dstText}${verb}`;
 }
 
 // CombatActionType -> Term
@@ -103,9 +133,13 @@ const ACTION_MAP = {
   絕招3: 'ultimate'
 };
 
-export function actionTerm(actionType) {
+export function actionKey(actionType) {
   const key = ACTION_MAP[actionType];
-  return `[*CombatAction.${key ?? 'action'}*]`;
+  return `CombatAction.${key ?? 'action'}`;
+}
+
+export function actionTerm(actionType) {
+  return `[*${actionKey(actionType)}*]`;
 }
 
 export function actionListTerm(actionTypes, joiner = '[*Custom.Or*]') {
@@ -145,9 +179,13 @@ export function crazyModeTerm(mode) {
   }
 }
 
-// CombatDamageType -> Term
+// CombatDamageType -> Key / Term
+export function damageTypeKey(damageType) {
+  return damageType === '氣力' ? 'PlayerStat.sp' : 'PlayerStat.hp';
+}
+
 export function damageTypeTerm(damageType) {
-  return damageType === '氣力' ? '[*PlayerStat.sp*]' : '[*PlayerStat.hp*]';
+  return `[*${damageTypeKey(damageType)}*]`;
 }
 
 // 數字格式化（消除浮點數雜訊）

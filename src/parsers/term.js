@@ -48,9 +48,16 @@ export async function parseTerm(doExport = true) {
           safeAssign(term, [category, id], val);
         }
         break;
+      case 'PlayerTalent':
+        if (keys.length >= 3) {
+          if (['Dialog', 'Format', 'Brother1'].includes(type)) break;
+          safeAssign(term, [category, type, id], val);
+          if (type === 'Name') CACHE.TERM.TALENT_NAME[id] = val;
+          else if (type === 'Desc') CACHE.TERM.TALENT_DESC[id] = val;
+        } else writeLog('warn', `"${category}/${id}" has skipped (insufficient depth).`);
+        break;
       case 'Special':
       case 'Position':
-      case 'PlayerTalent':
       case 'PlayerInfo':
       case 'Misc':
       case 'MapPosition':
@@ -68,6 +75,7 @@ export async function parseTerm(doExport = true) {
         if (keys.length >= 3) {
           safeAssign(term, [category, type, id], val);
           if (type === 'Name') CACHE.TERM.COMBAT_SKILL[id] = val;
+          else if (type === 'Desc') CACHE.TERM.COMBAT_SKILL_DESC[id] = val;
         } else writeLog('warn', `"${category}/${id}" has skipped (insufficient depth).`);
         break;
       case 'Library':

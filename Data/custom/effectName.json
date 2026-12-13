@@ -1,0 +1,1146 @@
+{
+  "A0008_1": {
+    "ori": "[*PlayerTalent.Name.0008*]Lv1",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0008*]Lv1[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0008(煉精化氣 Lv1) | 檔名:A0008_煉精化氣_01 | Buff/常駐 | [持續效果] 依體力(2%)提升內力 | 天賦原文:[決鬥]根據體力提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A0008_2": {
+    "ori": "[*PlayerTalent.Name.0008*]Lv2",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0008*]Lv2[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0008(煉精化氣 Lv2) | 檔名:A0008_煉精化氣_02 | Buff/常駐 | [持續效果] 依體力(4%)提升內力 | 天賦原文:[決鬥]根據體力提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A0008_3": {
+    "ori": "[*PlayerTalent.Name.0008*]Lv3",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0008*]Lv3[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0008(煉精化氣 Lv3) | 檔名:A0008_煉精化氣_03 | Buff/常駐 | [持續效果] 依體力(6%)提升內力 | 天賦原文:[決鬥]根據體力提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A0008_4": {
+    "ori": "[*PlayerTalent.Name.0008*]Lv4",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0008*]Lv4[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0008(煉精化氣 Lv4) | 檔名:A0008_煉精化氣_04 | Buff/常駐 | [持續效果] 依體力(8%)提升內力 | 天賦原文:[決鬥]根據體力提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A0008_5": {
+    "ori": "[*PlayerTalent.Name.0008*]Lv5",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0008*]Lv5[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0008(煉精化氣 Lv5) | 檔名:A0008_煉精化氣_05 | Buff/常駐 | [持續效果] 依體力(10%)提升內力 | 天賦原文:[決鬥]根據體力提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A0008_6": {
+    "ori": "[*PlayerTalent.Name.0008*]Lv6",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0008*]Lv6[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0008(煉精化氣 Lv6) | 檔名:A0008_煉精化氣_06 | Buff/常駐 | [持續效果] 依體力(12%)提升內力 | 天賦原文:[決鬥]根據體力提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A0008_7": {
+    "ori": "[*PlayerTalent.Name.0008*]Lv7",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0008*]Lv7[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0008(煉精化氣 Lv7) | 檔名:A0008_煉精化氣_07 | Buff/常駐 | [持續效果] 依體力(14%)提升內力 | 天賦原文:[決鬥]根據體力提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A0008_8": {
+    "ori": "[*PlayerTalent.Name.0008*]Lv8",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0008*]Lv8[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0008(煉精化氣 Lv8) | 檔名:A0008_煉精化氣_08 | Buff/常駐 | [持續效果] 依體力(16%)提升內力 | 天賦原文:[決鬥]根據體力提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A0008_9": {
+    "ori": "[*PlayerTalent.Name.0008*]Lv9",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0008*]Lv9[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0008(煉精化氣 Lv9) | 檔名:A0008_煉精化氣_09 | Buff/常駐 | [持續效果] 依體力(20%)提升內力 | 天賦原文:[決鬥]根據體力提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A0009_1": {
+    "ori": "[*PlayerTalent.Name.0009*]Lv1",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0009*]Lv1[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0009(煉氣化神 Lv1) | 檔名:A0009_煉氣化神_01 | Buff/常駐 | [獲得時] 依內力(15%)提升最大氣力 | 天賦原文:[決鬥]根據內力提升氣上限。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A0009_2": {
+    "ori": "[*PlayerTalent.Name.0009*]Lv2",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0009*]Lv2[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0009(煉氣化神 Lv2) | 檔名:A0009_煉氣化神_02 | Buff/常駐 | [獲得時] 依內力(30%)提升最大氣力 | 天賦原文:[決鬥]根據內力提升氣上限。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A0009_3": {
+    "ori": "[*PlayerTalent.Name.0009*]Lv3",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0009*]Lv3[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0009(煉氣化神 Lv3) | 檔名:A0009_煉氣化神_03 | Buff/常駐 | [獲得時] 依內力(50%)提升最大氣力 | 天賦原文:[決鬥]根據內力提升氣上限。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A0010": {
+    "ori": "[*PlayerTalent.Name.0010*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0010*][*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0010(煉神還虛) | 檔名:A0010_煉神還虛 | Buff/常駐 | [行動前] 恢復10%最大氣力 | 天賦原文:[決鬥]根據氣的上限獲得額外回氣。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A0011_1": {
+    "ori": "[*PlayerTalent.Name.0011*]Lv1",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0011*]Lv1[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0011(練氣神通 Lv1) | 檔名:A0011_練氣神通_01 | Buff/常駐 | [持續效果] 每級道學:內力+2% | 天賦原文:[決鬥]根據道學提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A0011_2": {
+    "ori": "[*PlayerTalent.Name.0011*]Lv2",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0011*]Lv2[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0011(練氣神通 Lv2) | 檔名:A0011_練氣神通_02 | Buff/常駐 | [持續效果] 每級道學:內力+4% | 天賦原文:[決鬥]根據道學提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A0011_3": {
+    "ori": "[*PlayerTalent.Name.0011*]Lv3",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0011*]Lv3[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0011(練氣神通 Lv3) | 檔名:A0011_練氣神通_03 | Buff/常駐 | [持續效果] 每級道學:內力+6% | 天賦原文:[決鬥]根據道學提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A0011_4": {
+    "ori": "[*PlayerTalent.Name.0011*]Lv4",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0011*]Lv4[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0011(練氣神通 Lv4) | 檔名:A0011_練氣神通_04 | Buff/常駐 | [持續效果] 每級道學:內力+8% | 天賦原文:[決鬥]根據道學提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A0011_5": {
+    "ori": "[*PlayerTalent.Name.0011*]Lv5",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0011*]Lv5[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0011(練氣神通 Lv5) | 檔名:A0011_練氣神通_05 | Buff/常駐 | [持續效果] 每級道學:內力+10% | 天賦原文:[決鬥]根據道學提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A0011_6": {
+    "ori": "[*PlayerTalent.Name.0011*]Lv6",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0011*]Lv6[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0011(練氣神通 Lv6) | 檔名:A0011_練氣神通_06 | Buff/常駐 | [持續效果] 每級道學:內力+12% | 天賦原文:[決鬥]根據道學提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A0011_7": {
+    "ori": "[*PlayerTalent.Name.0011*]Lv7",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0011*]Lv7[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0011(練氣神通 Lv7) | 檔名:A0011_練氣神通_07 | Buff/常駐 | [持續效果] 每級道學:內力+14% | 天賦原文:[決鬥]根據道學提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A0011_8": {
+    "ori": "[*PlayerTalent.Name.0011*]Lv8",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0011*]Lv8[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0011(練氣神通 Lv8) | 檔名:A0011_練氣神通_08 | Buff/常駐 | [持續效果] 每級道學:內力+16% | 天賦原文:[決鬥]根據道學提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A0011_9": {
+    "ori": "[*PlayerTalent.Name.0011*]Lv9",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0011*]Lv9[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0011(練氣神通 Lv9) | 檔名:A0011_練氣神通_09 | Buff/常駐 | [持續效果] 每級道學:內力+18% | 天賦原文:[決鬥]根據道學提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A015_1": {
+    "ori": "[*PlayerTalent.Name.0006*]Lv1",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0006*]Lv1[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0006(全真體操 Lv1) | 檔名:A015_全真體操_01 | Buff/常駐 | [持續效果] 依體力(4%)提升內力 | 天賦原文:[決鬥]根據體力提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A015_2": {
+    "ori": "[*PlayerTalent.Name.0006*]Lv2",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0006*]Lv2[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0006(全真體操 Lv2) | 檔名:A015_全真體操_02 | Buff/常駐 | [持續效果] 依體力(8%)提升內力 | 天賦原文:[決鬥]根據體力提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A015_3": {
+    "ori": "[*PlayerTalent.Name.0006*]Lv3",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0006*]Lv3[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0006(全真體操 Lv3) | 檔名:A015_全真體操_03 | Buff/常駐 | [持續效果] 依體力(12%)提升內力 | 天賦原文:[決鬥]根據體力提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A015_4": {
+    "ori": "[*PlayerTalent.Name.0006*]Lv4",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0006*]Lv4[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0006(全真體操 Lv4) | 檔名:A015_全真體操_04 | Buff/常駐 | [持續效果] 依體力(16%)提升內力 | 天賦原文:[決鬥]根據體力提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A015_5": {
+    "ori": "[*PlayerTalent.Name.0006*]Lv5",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0006*]Lv5[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0006(全真體操 Lv5) | 檔名:A015_全真體操_05 | Buff/常駐 | [持續效果] 依體力(20%)提升內力 | 天賦原文:[決鬥]根據體力提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A016_1": {
+    "ori": "[*PlayerTalent.Name.0007*]Lv1",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0007*]Lv1[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0007(三教合一 Lv1) | 檔名:A016_三教合一_01 | Buff/常駐 | [持續效果] 每級儒學、釋學、道學:內力+2% | 天賦原文:[決鬥]根據已精通之儒道釋學提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A016_2": {
+    "ori": "[*PlayerTalent.Name.0007*]Lv2",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0007*]Lv2[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0007(三教合一 Lv2) | 檔名:A016_三教合一_02 | Buff/常駐 | [持續效果] 每級儒學、釋學、道學:內力+4% | 天賦原文:[決鬥]根據已精通之儒道釋學提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A016_3": {
+    "ori": "[*PlayerTalent.Name.0007*]Lv3",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0007*]Lv3[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0007(三教合一 Lv3) | 檔名:A016_三教合一_03 | Buff/常駐 | [持續效果] 每級儒學、釋學、道學:內力+6% | 天賦原文:[決鬥]根據已精通之儒道釋學提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A016_4": {
+    "ori": "[*PlayerTalent.Name.0007*]Lv4",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0007*]Lv4[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0007(三教合一 Lv4) | 檔名:A016_三教合一_04 | Buff/常駐 | [持續效果] 每級儒學、釋學、道學:內力+8% | 天賦原文:[決鬥]根據已精通之儒道釋學提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "A016_5": {
+    "ori": "[*PlayerTalent.Name.0007*]Lv5",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,0007*]Lv5[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 0007(三教合一 Lv5) | 檔名:A016_三教合一_05 | Buff/常駐 | [持續效果] 每級儒學、釋學、道學:內力+10% | 天賦原文:[決鬥]根據已精通之儒道釋學提升內力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "B0023": {
+    "ori": "[*CombatSkill.Name.B0023_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,B0023_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 B0023_1(自信心) | 檔名:B0023_自信心 | Buff/常駐 | [行動前] 血量≥80%→新增🚀自信心 | 關聯原文:自信心：血量高於80%時，傷害增加50%。",
+    "desc": "",
+    "keywords": ""
+  },
+  "B0024": {
+    "ori": "[*CombatSkill.Name.B0024_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,B0024_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 B0024_1(背水一戰) | 檔名:B0024_背水一戰 | Buff/常駐 | [行動前] 血量≤20%→新增🚀背水一戰 | 關聯原文:背水一戰：血量低於20%時，傷害增加50%。",
+    "desc": "",
+    "keywords": ""
+  },
+  "B110_1": {
+    "ori": "[*PlayerTalent.Name.1010*]Lv1",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,1010*]Lv1[*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "對應天賦 1010(金鐘罩 Lv1) | 檔名:B110_金鐘罩_01 | Buff/常駐 | [行動前] 氣力≥20→新增🚀金鐘罩Lv1 | 天賦原文:[決鬥]氣20以上時，備揍指令變化為「金鐘罩」。",
+    "desc": "",
+    "keywords": ""
+  },
+  "B110_2": {
+    "ori": "[*PlayerTalent.Name.1010*]Lv2",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,1010*]Lv2[*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "對應天賦 1010(金鐘罩 Lv2) | 檔名:B110_金鐘罩_02 | Buff/常駐 | [行動前] 氣力≥20→新增🚀金鐘罩Lv2 | 天賦原文:[決鬥]氣20以上時，備揍指令變化為「金鐘罩」。",
+    "desc": "",
+    "keywords": ""
+  },
+  "B110_3": {
+    "ori": "[*PlayerTalent.Name.1010*]Lv3",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,1010*]Lv3[*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "對應天賦 1010(金鐘罩 Lv3) | 檔名:B110_金鐘罩_03 | Buff/常駐 | [行動前] 氣力≥20→新增🚀金鐘罩Lv3 | 天賦原文:[決鬥]氣20以上時，備揍指令變化為「金鐘罩」。",
+    "desc": "",
+    "keywords": ""
+  },
+  "B110_4": {
+    "ori": "[*PlayerTalent.Name.1010*]Lv4",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,1010*]Lv4[*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "對應天賦 1010(金鐘罩 Lv4) | 檔名:B110_金鐘罩_04 | Buff/常駐 | [行動前] 氣力≥20→新增🚀金鐘罩Lv4 | 天賦原文:[決鬥]氣20以上時，備揍指令變化為「金鐘罩」。",
+    "desc": "",
+    "keywords": ""
+  },
+  "B110_5": {
+    "ori": "[*PlayerTalent.Name.1010*]Lv5",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,1010*]Lv5[*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "對應天賦 1010(金鐘罩 Lv5) | 檔名:B110_金鐘罩_05 | Buff/常駐 | [行動前] 氣力≥20→新增🚀金鐘罩Lv5 | 天賦原文:[決鬥]氣20以上時，備揍指令變化為「金鐘罩」。",
+    "desc": "",
+    "keywords": ""
+  },
+  "B113": {
+    "ori": "[*PlayerTalent.Name.1011*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,1011*][*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 1011(不動如山) | 檔名:B113_不動如山 | Buff/常駐 | [持續效果] 每級戰術等級:防禦+2% | 天賦原文:[決鬥]根據技能「戰術」提升防禦。",
+    "desc": "",
+    "keywords": ""
+  },
+  "B210_1": {
+    "ori": "[*PlayerTalent.Name.2010*]Lv1",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,2010*]Lv1[*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "對應天賦 2010(核棗釘 Lv1) | 檔名:B210_核棗釘_01 | 原註:唐默鈴 | Buff/常駐 | [行動前] 氣力≥20→新增🚀核棗釘Lv1 | 天賦原文:[決鬥]氣20以上時，嘴攻指令變化為「核棗釘」。",
+    "desc": "",
+    "keywords": ""
+  },
+  "B220_1": {
+    "ori": "[*PlayerTalent.Name.2020*]Lv1",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,2020*]Lv1[*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "對應天賦 2020(粹毒 Lv1) | 檔名:B220_粹毒_01 | 原註:唐默鈴 | Buff/倒數效果 | [行動後] 使用備揍→新增🚀粹毒Lv1 | 天賦原文:[決鬥]備揍時塗毒，獲得一個粹毒，提升下回暗器效果。",
+    "desc": "",
+    "keywords": ""
+  },
+  "B230": {
+    "ori": "[*PlayerTalent.Name.2030*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,2030*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "對應天賦 2030(石灰粉) | 檔名:B230_石灰粉 | 原註:唐默鈴 | Buff/倒數效果 | [行動前] 氣力≥20→新增🚀石灰粉 | 天賦原文:[決鬥]氣20以上時，備揍指令變化為「石灰粉」。",
+    "desc": "",
+    "keywords": ""
+  },
+  "B302": {
+    "ori": "[*CombatSkill.Name.B302_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*CombatSkill.Name.B302_1*][*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "參照子狀態 B302_1(千里不留行) | 檔名:B302_千里不留行 | 原註:唐默鈴 | Buff/常駐 | [持續效果] 依刀劍(50%)提升輕功、內力 | [獲得時] 依刀劍(50%)提升氣力 | 關聯原文:千里不留行：根據刀劍50%提升輕功、內力、初始氣。",
+    "desc": "",
+    "keywords": ""
+  },
+  "B303": {
+    "ori": "[*CombatSkill.Name.B303_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,B303_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 B303_1(行雲流水) | 檔名:B303_行雲流水 | Buff/常駐 | [結算後] 使用捅人命中→新增🚀行雲流水 | 關聯原文:行雲流水：捅人指令變化為[追擊]，追加額外[輕功%]的傷害。",
+    "desc": "",
+    "keywords": ""
+  },
+  "B304_1": {
+    "ori": "[*PlayerTalent.Name.3004*]Lv1",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,3004*]Lv1[*EffectText.EffectOf*]",
+    "name": "",
+    "ref": "對應天賦 3004(勇氣 Lv1) | 檔名:B304_勇氣_01 | Buff/倒數效果 | [獲得時] 氣力+10 | 天賦原文:[決鬥]額外新增初始氣力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "B304_2": {
+    "ori": "[*PlayerTalent.Name.3004*]Lv2",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,3004*]Lv2[*EffectText.EffectOf*]",
+    "name": "",
+    "ref": "對應天賦 3004(勇氣 Lv2) | 檔名:B304_勇氣_02 | Buff/倒數效果 | [獲得時] 氣力+20 | 天賦原文:[決鬥]額外新增初始氣力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "B304_3": {
+    "ori": "[*PlayerTalent.Name.3004*]Lv3",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,3004*]Lv3[*EffectText.EffectOf*]",
+    "name": "",
+    "ref": "對應天賦 3004(勇氣 Lv3) | 檔名:B304_勇氣_03 | Buff/倒數效果 | [獲得時] 氣力+30 | 天賦原文:[決鬥]額外新增初始氣力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "B4018": {
+    "ori": "[*CombatSkill.Name.B4018_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,B4018_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 B4018_1(敗絮功) | 檔名:B4018_敗絮功 | Buff/常駐 | [指令準備] 無👾失衡→新增🚀敗絮功 | 關聯原文:敗絮功：境界一以下，受到攻擊時消費少量氣，減輕10%傷害。境界一以上，受到絕招攻擊時自動消費所有氣，迴避攻擊，並造成敵人失衡。身有[失衡]異常時失效。",
+    "desc": "",
+    "keywords": ""
+  },
+  "B410": {
+    "ori": "[*PlayerTalent.Name.4010*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,4010*][*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 4010(動如雷震) | 檔名:B410_動如雷震 | Buff/常駐 | [行動後] 使用絕招→對方新增👾震撼 | 天賦原文:[決鬥]施展絕招時追加「震撼」效果。",
+    "desc": "",
+    "keywords": ""
+  },
+  "B411": {
+    "ori": "[*PlayerTalent.Name.4011*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,4011*][*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 4011(疾如風) | 檔名:B411_疾如風 | Buff/常駐 | [持續效果] 每級戰術等級:輕功+2% | 天賦原文:[決鬥]根據技能「戰術」提升輕功。",
+    "desc": "",
+    "keywords": ""
+  },
+  "B412": {
+    "ori": "[*PlayerTalent.Name.4012*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,4012*][*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 4012(徐如林) | 檔名:B412_徐如林 | Buff/常駐 | [行動前] 每級戰術等級:氣力+1 | 天賦原文:[決鬥]根據技能「戰術」每回合額外獲得氣力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "B413": {
+    "ori": "[*PlayerTalent.Name.4013*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,4013*][*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 4013(侵掠如火) | 檔名:B413_侵掠如火 | Buff/常駐 | [持續效果] 每級戰術等級:傷害+2% | 天賦原文:[決鬥]根據技能「戰術」提升傷害。",
+    "desc": "",
+    "keywords": ""
+  },
+  "B414": {
+    "ori": "[*PlayerTalent.Name.4014*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,4014*][*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 4014(難知如陰) | 檔名:B414_難知如陰 | Buff/常駐 | [持續效果] 每級戰術等級:嘴力+2% | 天賦原文:[決鬥]根據技能「戰術」提升嘴力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "C939_1_1": {
+    "ori": "[*CombatSkill.Name.C939_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Support,C939_1*][*EffectText.SubEffect*]",
+    "name": "",
+    "ref": "參照父狀態 C939_1(余麟) | 檔名:C939_余麟_01_01 | Buff/倒數效果1回合 | [指令準備] 暗器變為[奇襲] | 父狀態原文:余麟《奪魄護法》：暗器指令換為「奇襲」，自身生命低於70%退場。",
+    "desc": "",
+    "keywords": ""
+  },
+  "C940_1_1": {
+    "ori": "[*CombatSkill.Name.C940_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Support,C940_1*][*EffectText.SubEffect*]",
+    "name": "",
+    "ref": "參照父狀態 C940_1(童大蟲) | 檔名:C940_童大蟲_01_01 | Buff/倒數效果1回合 | [指令準備] 備揍變為[防禦] | 父狀態原文:童大蟲《鐵拳護法》：備揍指令換為「防禦」，自身生命低於50%退場。",
+    "desc": "",
+    "keywords": ""
+  },
+  "C941_1_1": {
+    "ori": "[*CombatSkill.Name.C941_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Support,C941_1*][*EffectText.SubEffect*]",
+    "name": "",
+    "ref": "參照父狀態 C941_1(顏疆) | 檔名:C941_顏疆_01_01 | Buff/倒數效果1回合 | [指令準備] 嘴攻變為[吹法螺] | 父狀態原文:顏疆《飛天護法》：嘴攻指令換為「吹法螺」，自身生命低於30%退場。",
+    "desc": "",
+    "keywords": ""
+  },
+  "C942_1_1": {
+    "ori": "[*CombatSkill.Name.C942_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Support,C942_1*][*EffectText.SubEffect*]",
+    "name": "",
+    "ref": "參照父狀態 C942_1(黃佩華) | 檔名:C942_黃佩華_01_01 | Buff/倒數效果1回合 | [指令準備] 嘴攻變為[聚氣] | [結算後] 使用嘴攻失敗→氣力+10 | 父狀態原文:黃佩華《玄功護法》：嘴攻指令換為「聚氣」：大量回復氣。自身生命低於30%退場。",
+    "desc": "",
+    "keywords": ""
+  },
+  "D030": {
+    "ori": "[*CombatSkill.Name.D030_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,D030_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 D030_1(點到為止) | 檔名:D030_點到為止 | Buff/常駐 | [行動前] 對方血量≤30%→新增🚀點到為止 | 關聯原文:點到為止：敵方血低於30%，將不會使用絕招。",
+    "desc": "",
+    "keywords": ""
+  },
+  "E1115_1": {
+    "ori": "[*CombatSkill.Name.E1115*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,E1115*][*EffectText.SubEffect*]",
+    "name": "",
+    "ref": "參照父狀態 E1115(咆哮) | 檔名:E1115_咆哮_01 | Buff/倒數效果1回合 | [持續效果] 對方嘴攻副作用變更為👾膽怯 | [指令準備] 嘴攻變為[咆哮] | 父狀態原文:咆哮：嘴攻變為咆哮，不激怒敵人而是造成[膽怯]。",
+    "desc": "",
+    "keywords": ""
+  },
+  "E1116": {
+    "ori": "[*CombatSkill.Name.E1116_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,E1116_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 E1116_1(狂妄) | 檔名:E1116_狂妄 | Buff/常駐 | [行動前] 存在👾膽怯→新增🚀狂妄 | 關聯原文:狂妄：嘴攻成功時，額外回復氣力。",
+    "desc": "",
+    "keywords": ""
+  },
+  "G2108": {
+    "ori": "[*CombatSkill.Name.G2108_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,G2108_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 G2108_1(鐵棋盤) | 檔名:G2108_鐵棋盤 | Buff/常駐 | [結算後] 使用備揍→新增🚀鐵棋盤 | 關聯原文:鐵棋盤：備揍時啟動機關，可收去所有暗器，下回暗器傷害上升30%。",
+    "desc": "",
+    "keywords": ""
+  },
+  "G2111": {
+    "ori": "[*CombatSkill.Name.G2111_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,G2111_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 G2111_1(枯榮神功) | 檔名:G2111_枯榮神功 | Buff/常駐 | [行動前] 氣力≥20→新增🚀枯榮神功 | 關聯原文:枯榮神功：備揍變為「枯榮神功」，恢復10%血，獲得「護體氣罩Lv3」。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S1206": {
+    "ori": "[*CombatSkill.Name.S1206_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S1206_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S1206_1(奪魄幽靈爪) | 檔名:S1206_奪魄幽靈爪 | Buff/常駐 | [行動前] 境界≥2→新增🚀奪魄幽靈爪 | 關聯原文:奪魄幽靈爪：境界二以上，捅人變化為[奪魄幽靈爪]，可造成[失衡]。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S1209": {
+    "ori": "[*CombatSkill.Name.S1209_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S1209_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S1209_1(雪山飛鴻爪) | 檔名:S1209_雪山飛鴻爪 | Buff/常駐 | [行動前] 境界≥2→新增🚀雪山飛鴻爪 | 關聯原文:雪山飛鴻爪：境界二以上，捅人變化為[雪山飛鴻爪]，可造成[失衡]。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S122": {
+    "ori": "[*CombatSkill.Name.S122_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S122_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S122_1(拷打) | 檔名:S122_拷打 | Buff/常駐 | [指令準備] 無👾憤怒→新增🚀拷打 | 關聯原文:拷打：無法使用[暗器]，[捅人]變化為[抽人]。可以同時傷害血跟氣，但是傷害很低。憤怒時會失效。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S125": {
+    "ori": "[*CombatSkill.Name.S125_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S125_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S125_1(分心) | 檔名:S125_分心 | Buff/常駐 | [持續效果] 鎖定絕招變招 | [行動前] 新增🚀分心 | 關聯原文:分心：[絕招]變成[保護雲裳]。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S132": {
+    "ori": "S132",
+    "oriDesc": "[*EffectText.HiddenEffect*] 【[*EffectPhase.Passive*]】 [*EffectText.DamageAbsorb*]+100%",
+    "name": "(無名稱) [*EffectText.DamageAbsorb*]",
+    "ref": "檔名解析 | 檔名:S132 | Buff/倒數效果1回合 | [持續效果] 傷害減免+100%",
+    "desc": "[*EffectText.HiddenEffect*] [*EffectText.DamageAbsorb*]+100%",
+    "keywords": ""
+  },
+  "S133": {
+    "ori": "[*CombatSkill.Name.S133_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S133_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S133_1(妒火中燒) | 檔名:S133_妒火中燒 | Buff/常駐 | [指令準備] 存在👾憤怒→新增🚀妒火中燒 | 關聯原文:妒火中燒：憤怒狀態時，不會被暗器打斷行動。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S134": {
+    "ori": "[*CombatSkill.Name.S134_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S134_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S134_1(飛天) | 檔名:S134_飛天 | Buff/常駐 | [行動前] 氣力≥10→新增🚀飛天 | 關聯原文:飛天：備揍變為「飛天」，施展後發動「急襲」。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S143": {
+    "ori": "[*CombatSkill.Name.S143_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S143_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S143_1(大花槍) | 檔名:S143_大花槍 | Buff/常駐 | [結算後] 對方使用閒置或嘴攻或備揍→新增🚀大花槍；對方使用捅人或暗器或絕招失敗→新增🚀大花槍 / 新增🚀大花槍 | 關聯原文:大花槍：回合不受傷害時，抖槍花，獲得額外格檔、迴避率。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S152": {
+    "ori": "喚醒小梅",
+    "oriDesc": "[*EffectText.HiddenEffect*] 【[*EffectPhase.Passive*]】 [*EffectText.SequentialTalk*] / [*Label.Flag,M50044.0*]+1",
+    "name": "",
+    "ref": "檔名解析 | 檔名:S152_喚醒小梅 | Buff/常駐 | [持續效果] 依序使用嘴攻台詞 / 🚩喚醒小梅+1",
+    "desc": "[*EffectText.HiddenEffect*] [*EffectText.SequentialTalk*] / [*Label.Flag,M50044.0*]+1",
+    "keywords": ""
+  },
+  "S157": {
+    "ori": "[*CombatSkill.Name.S157_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S157_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S157_1(全力猛攻) | 檔名:S157_全力猛攻 | 原註:封印 | Buff/常駐 | [行動前] 氣力≥1→新增🚀全力猛攻 | 關聯原文:全力猛攻：絕招變為[烈陽錘]，無氣力限制，根據發動時的氣總量造成傷害。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S161_1": {
+    "ori": "[*CombatSkill.Name.S161*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S161*][*EffectText.SubEffect*]",
+    "name": "",
+    "ref": "參照父狀態 S161(凝雪劍) | 檔名:S161_凝雪劍_01 | 原註:封印 | Buff/倒數效果1回合 | [持續效果] 對方無法行動 / 強制指令:絕招 / 無視傷害減免 / 傷害+200% | [指令準備] 絕招變為[凝雪出竅] | [行動後] 使用絕招→◇事件對話 | [移除時] 🚩暫存:凝雪出鞘=是 | 父狀態原文:凝雪劍：境界三時，絕招變為[凝雪出鞘]並自動觸發，無視減傷造成超大量傷害。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S162_1": {
+    "ori": "[*CombatSkill.Name.S162*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S162*][*EffectText.SubEffect*]",
+    "name": "",
+    "ref": "參照父狀態 S162(掌派大號令) | 檔名:S162_掌派大號令_01 | Buff/倒數效果1回合 | [持續效果] 無視傷害減免 / 傷害+1000% | [指令準備] 絕招變為[崆峒神威] | [行動後] 使用絕招→◇事件對話；🚩決鬥:崆峒護法參戰=地水火且使用絕招→※僅演出變化；🚩決鬥:崆峒護法參戰=地水風且使用絕招→※僅演出變化 | 父狀態原文:掌派大號令：自身屬性提高，境界一絕招變為「崆峒神威」。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S2105_1": {
+    "ori": "[*CombatSkill.Name.S2105_1_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S2105_1_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S2105_1_1(如意境Lv1) | 檔名:S2105_如意境_01 | Buff/常駐 | [行動前] 30%機率新增🚀如意境Lv1 | 關聯原文:如意境Lv1：自身拳掌提升10%。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S2105_2": {
+    "ori": "[*CombatSkill.Name.S2105_2_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S2105_2_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S2105_2_1(如意境Lv2) | 檔名:S2105_如意境_02 | Buff/常駐 | [行動前] 30%機率新增🚀如意境Lv2 | 關聯原文:如意境Lv2：自身拳掌提升20%。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S2105_3": {
+    "ori": "[*CombatSkill.Name.S2105_3_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S2105_3_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S2105_3_1(如意境Lv3) | 檔名:S2105_如意境_03 | Buff/常駐 | [行動前] 30%機率新增🚀如意境Lv3 | 關聯原文:如意境Lv3：自身拳掌提升30%。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S2105_4": {
+    "ori": "[*CombatSkill.Name.S2105_4_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S2105_4_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S2105_4_1(如意境Lv4) | 檔名:S2105_如意境_04 | Buff/常駐 | [行動前] 30%機率新增🚀如意境Lv4 | 關聯原文:如意境Lv4：自身拳掌提升40%。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S2105_5": {
+    "ori": "[*CombatSkill.Name.S2105_5_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S2105_5_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S2105_5_1(如意境Lv5) | 檔名:S2105_如意境_05 | Buff/常駐 | [行動前] 30%機率新增🚀如意境Lv5 | 關聯原文:如意境Lv5：自身拳掌提升50%。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S8101": {
+    "ori": "[*CombatSkill.Name.S8101_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S8101_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S8101_1(霹靂刀) | 檔名:S8101_霹靂刀 | Buff/常駐 | [行動前] 境界≥2且未鎖定絕招→新增🚀霹靂刀 | 關聯原文:霹靂刀：境界二以上，絕招變為[雲霄雷霆霹靂刀]，根據性情造成額外傷害。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S8106": {
+    "ori": "[*CombatSkill.Name.S8106_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S8106_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S8106_1(陰陽奪) | 檔名:S8106_陰陽奪 | Buff/常駐 | [行動前] 境界≥2且未鎖定絕招→新增🚀陰陽奪 | 關聯原文:陰陽奪：境界二以上，絕招變為[陰陽奪]。造成失衡。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S8108": {
+    "ori": "[*CombatSkill.Name.S8108_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S8108_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S8108_1(鐵臂飛拳) | 檔名:S8108_鐵臂飛拳 | Buff/常駐 | [行動前] 境界≥2且未鎖定絕招→新增🚀鐵臂飛拳 | 關聯原文:鐵臂飛拳：境界二以上，絕招變為[鐵臂飛拳]。追加[震撼]。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S8111": {
+    "ori": "[*CombatSkill.Name.S8111_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S8111_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S8111_1(神雷) | 檔名:S8111_神雷 | Buff/常駐 | [行動前] 境界≥3且未鎖定絕招→新增🚀神雷 | 關聯原文:神雷：境界三以上，絕招變為[神雷]。縱身上躍，必定使敵人所有指令無效。並根據形意拳精通數提升傷害。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S8112": {
+    "ori": "[*CombatSkill.Name.S8112_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S8112_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S8112_1(太白仙跡) | 檔名:S8112_太白仙跡 | Buff/常駐 | [行動前] 境界≥2且未鎖定絕招→新增🚀太白仙跡 | 關聯原文:太白仙跡：境界二以上，絕招變為[太白仙跡]。四回合內，全屬性超幅提升，有50%機率迴避敵人攻擊，四回合後氣歸零。捅人指令變為「舞劍」，造成1~3段傷害。連擊數>10時，立即追加超強大傷害，並解除太白仙跡狀態。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S8113": {
+    "ori": "[*CombatSkill.Name.S8113_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S8113_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S8113_1(絕影奇襲) | 檔名:S8113_絕影奇襲 | Buff/常駐 | [行動前] 境界≥3且未鎖定絕招→新增🚀絕影奇襲 | 關聯原文:絕影奇襲：境界三以上，絕招變為「絕影奇襲」，造成超大量報擊骰攻擊。若敵人採取攻擊行動，則威力倍增，若敵人採取防禦手段，則威力倍減。下一回合對我方造成debuff[失衡]。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S8119": {
+    "ori": "[*CombatSkill.Name.S8119_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S8119_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S8119_1(天罡伏魔劍) | 檔名:S8119_天罡伏魔劍 | Buff/常駐 | [行動前] 境界≥3且未鎖定絕招→新增🚀天罡伏魔劍 | 關聯原文:天罡伏魔劍：境界三以上，造成超絕強大攻擊。隨後自身氣歸零，進入虛脫狀態。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S8121": {
+    "ori": "[*CombatSkill.Name.S8121_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S8121_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S8121_1(風雷神腳) | 檔名:S8121_風雷神腳 | Buff/常駐 | [行動前] 境界≥2且連擊數≥3且無🚀騰空→新增🚀風雷神腳 | 關聯原文:風雷神腳：境界二以上、連擊數大於3時，絕招變為[風雷神腳]。消耗中量氣，造成多段傷害。絕招命中時獲得[騰空]，持續一回合。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S8126": {
+    "ori": "[*CombatSkill.Name.S8126_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S8126_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S8126_1(第一極招) | 檔名:S8126_第一極招 | Buff/常駐 | [行動前] 連擊數≥3且未鎖定絕招→新增🚀第一極招 | 關聯原文:第一極招：當連擊數大於3時，絕招變成[第一極招]，根據當前連擊數及輕功影響傷害。當連擊數大於12時，清除所有連擊數。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S8127": {
+    "ori": "[*CombatSkill.Name.S8127_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S8127_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S8127_1(第二極招) | 檔名:S8127_第二極招 | Buff/常駐 | [行動前] 連擊數≥3且未鎖定絕招→新增🚀第二極招 | 關聯原文:第二極招：當連擊數大於3時，絕招變成[第二極招]，根據當前連擊數影響傷害，額外造成氣力傷害。當連擊數大於12時，清除所有連擊數。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S8128": {
+    "ori": "[*CombatSkill.Name.S8128_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S8128_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S8128_1(第三極招) | 檔名:S8128_第三極招 | Buff/常駐 | [行動前] 連擊數≥3且未鎖定絕招→新增🚀第三極招 | 關聯原文:第三極招：當連擊數大於3時，絕招變成[第三極招]，根據當前連擊數影響傷害。當連擊數大於20時，清除所有連擊數。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S8129": {
+    "ori": "[*CombatSkill.Name.S8129_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S8129_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S8129_1(飛天腳) | 檔名:S8129_飛天腳 | Buff/常駐 | [行動前] 境界≥1且未鎖定絕招→新增🚀飛天腳 | 關聯原文:飛天腳：境界一以上，絕招變成[飛天腳]。根據輕功影響傷害，命中時，敵我雙方造成[失衡]。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S9200": {
+    "ori": "[*CombatSkill.Name.S9200_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S9200_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S9200_1(打穴娟索) | 檔名:S9200_打穴娟索 | Buff/常駐 | [指令準備] 氣力≥對方氣力→新增🚀打穴娟索 | 關聯原文:打穴娟索：氣高於對手時，暗器變為[打穴娟索]，造成大量麻痺累積值。",
+    "desc": "",
+    "keywords": ""
+  },
+  "S9202": {
+    "ori": "[*CombatSkill.Name.S9202_1*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,S9202_1*][*EffectText.ResidentTrigger*]",
+    "name": "",
+    "ref": "參照子狀態 S9202_1(猿王迴風) | 檔名:S9202_猿王迴風 | Buff/常駐 | [行動後] 使用備揍→備揍格檔+50% / 迴避+50% | [結算後] 使用備揍且對方未命中→新增🚀猿王迴風 | 關聯原文:猿王迴風：絕招變為[猿王迴風]，不消耗氣，造成小幅傷害且獲得3連擊，並有50%機率造成失衡。",
+    "desc": "",
+    "keywords": ""
+  },
+  "T000": {
+    "ori": "測試",
+    "oriDesc": "[*EffectText.HiddenEffect*] 【[*EffectPhase.AfterAction*]】 [*Custom.Use*][*CombatAction.ultimate*]→[*EffectText.DamageHits,5*]；[*Custom.Use*][*CombatAction.attack*]→[*EffectText.DamageHits,2*]；[*Custom.Use*][*CombatAction.weapon*]→[*EffectText.DamageHits,2*]",
+    "name": "",
+    "ref": "檔名解析 | 檔名:T000_測試 | Buff/常駐 | [行動後] 使用絕招→5段傷害；使用捅人→2段傷害；使用暗器→2段傷害",
+    "desc": "",
+    "keywords": ""
+  },
+  "T002_1": {
+    "ori": "勇者模式Lv1",
+    "oriDesc": "[*EffectText.HiddenEffect*] 【[*EffectPhase.Init*]】 [*EffectText.InheritStatBalance*] ([*Label.Flag,Z00002.0*])",
+    "name": "",
+    "ref": "檔名解析 | 檔名:T002_勇者模式_01 | Buff/常駐 | [獲得時] 依繼承點數獲得六維加成 (🚩Z00002)",
+    "desc": "",
+    "keywords": ""
+  },
+  "T002_2": {
+    "ori": "勇者模式Lv2",
+    "oriDesc": "[*EffectText.HiddenEffect*] 【[*EffectPhase.Passive*]】 [*EffectText.DamageAbsorb*]+50% | 【[*EffectPhase.Init*]】 [*EffectText.StatBalance*]",
+    "name": "",
+    "ref": "檔名解析 | 檔名:T002_勇者模式_02 | Buff/常駐 | [持續效果] 傷害減免+50% | [獲得時] 依雙方六維差距獲得數值平衡加成",
+    "desc": "",
+    "keywords": ""
+  },
+  "T100": {
+    "ori": "[*CombatSkill.Name.D040*]",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Buff,D040*][*EffectText.Trigger*]",
+    "name": "對丹霞子特殊行動",
+    "ref": "觸發狀態 D040(封印慣用手) | 檔名:T100_對丹霞子特殊行動 | Buff/倒數效果1回合 | [指令準備] 嘴攻變為[才不要] (獨佔變招) / 捅人變為[反偷襲] (獨佔變招) / 備揍變為[好] (獨佔變招) | [行動後] 使用備揍→新增🚀封印慣用手；使用嘴攻→行動無效；使用捅人成功→🚩暫存:回應偷襲=捅人；使用備揍成功→🚩暫存:回應偷襲=備揍 | 關聯原文:封印慣用手：拳掌、刀劍-20%。",
+    "desc": "[*EffectText.HiddenEffect*] 指令變更為回應丹霞子的行動",
+    "keywords": ""
+  },
+  "Z001_1": {
+    "ori": "[*PlayerTalent.Name.9100*]Lv1",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9100*]Lv1[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9100(戰術 Lv1) | 檔名:Z001_戰術_01 | Buff/常駐 | [持續效果] 戰術等級設為1 | 天賦原文:[決鬥]根據等級，強化戰術類技能的效果。",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z001_2": {
+    "ori": "[*PlayerTalent.Name.9100*]Lv2",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9100*]Lv2[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9100(戰術 Lv2) | 檔名:Z001_戰術_02 | Buff/常駐 | [持續效果] 戰術等級設為2 | 天賦原文:[決鬥]根據等級，強化戰術類技能的效果。",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z001_3": {
+    "ori": "[*PlayerTalent.Name.9100*]Lv3",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9100*]Lv3[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9100(戰術 Lv3) | 檔名:Z001_戰術_03 | Buff/常駐 | [持續效果] 戰術等級設為3 | 天賦原文:[決鬥]根據等級，強化戰術類技能的效果。",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z001_4": {
+    "ori": "[*PlayerTalent.Name.9100*]Lv4",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9100*]Lv4[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9100(戰術 Lv4) | 檔名:Z001_戰術_04 | Buff/常駐 | [持續效果] 戰術等級設為4 | 天賦原文:[決鬥]根據等級，強化戰術類技能的效果。",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z001_5": {
+    "ori": "[*PlayerTalent.Name.9100*]Lv5",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9100*]Lv5[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9100(戰術 Lv5) | 檔名:Z001_戰術_05 | Buff/常駐 | [持續效果] 戰術等級設為5 | 天賦原文:[決鬥]根據等級，強化戰術類技能的效果。",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z001_6": {
+    "ori": "[*PlayerTalent.Name.9100*]Lv6",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9100*]Lv6[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9100(戰術 Lv6) | 檔名:Z001_戰術_06 | Buff/常駐 | [持續效果] 戰術等級設為6 | 天賦原文:[決鬥]根據等級，強化戰術類技能的效果。",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z001_7": {
+    "ori": "[*PlayerTalent.Name.9100*]Lv7",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9100*]Lv7[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9100(戰術 Lv7) | 檔名:Z001_戰術_07 | Buff/常駐 | [持續效果] 戰術等級設為7 | 天賦原文:[決鬥]根據等級，強化戰術類技能的效果。",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z001_8": {
+    "ori": "[*PlayerTalent.Name.9100*]Lv8",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9100*]Lv8[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9100(戰術 Lv8) | 檔名:Z001_戰術_08 | Buff/常駐 | [持續效果] 戰術等級設為8 | 天賦原文:[決鬥]根據等級，強化戰術類技能的效果。",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z001_9": {
+    "ori": "[*PlayerTalent.Name.9100*]Lv9",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9100*]Lv9[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9100(戰術 Lv9) | 檔名:Z001_戰術_09 | Buff/常駐 | [持續效果] 戰術等級設為9 | 天賦原文:[決鬥]根據等級，強化戰術類技能的效果。",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z002_1": {
+    "ori": "[*PlayerTalent.Name.9500*]Lv1",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9500*]Lv1[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9500(儒學 Lv1) | 檔名:Z002_儒學_01 | Buff/常駐 | [持續效果] 儒學設為1 | 天賦原文:儒學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z002_2": {
+    "ori": "[*PlayerTalent.Name.9500*]Lv2",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9500*]Lv2[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9500(儒學 Lv2) | 檔名:Z002_儒學_02 | Buff/常駐 | [持續效果] 儒學設為2 | 天賦原文:儒學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z002_3": {
+    "ori": "[*PlayerTalent.Name.9500*]Lv3",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9500*]Lv3[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9500(儒學 Lv3) | 檔名:Z002_儒學_03 | Buff/常駐 | [持續效果] 儒學設為3 | 天賦原文:儒學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z002_4": {
+    "ori": "[*PlayerTalent.Name.9500*]Lv4",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9500*]Lv4[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9500(儒學 Lv4) | 檔名:Z002_儒學_04 | Buff/常駐 | [持續效果] 儒學設為4 | 天賦原文:儒學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z002_5": {
+    "ori": "[*PlayerTalent.Name.9500*]Lv5",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9500*]Lv5[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9500(儒學 Lv5) | 檔名:Z002_儒學_05 | Buff/常駐 | [持續效果] 儒學設為5 | 天賦原文:儒學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z002_6": {
+    "ori": "[*PlayerTalent.Name.9500*]Lv6",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9500*]Lv6[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9500(儒學 Lv6) | 檔名:Z002_儒學_06 | Buff/常駐 | [持續效果] 儒學設為6 | 天賦原文:儒學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z002_7": {
+    "ori": "[*PlayerTalent.Name.9500*]Lv7",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9500*]Lv7[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9500(儒學 Lv7) | 檔名:Z002_儒學_07 | Buff/常駐 | [持續效果] 儒學設為7 | 天賦原文:儒學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z002_8": {
+    "ori": "[*PlayerTalent.Name.9500*]Lv8",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9500*]Lv8[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9500(儒學 Lv8) | 檔名:Z002_儒學_08 | Buff/常駐 | [持續效果] 儒學設為8 | 天賦原文:儒學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z002_9": {
+    "ori": "[*PlayerTalent.Name.9500*]Lv9",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9500*]Lv9[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9500(儒學 Lv9) | 檔名:Z002_儒學_09 | Buff/常駐 | [持續效果] 儒學設為9 | 天賦原文:儒學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z003_1": {
+    "ori": "[*PlayerTalent.Name.9501*]Lv1",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9501*]Lv1[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9501(道學 Lv1) | 檔名:Z003_道學_01 | Buff/常駐 | [持續效果] 道學設為1 | 天賦原文:道學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z003_2": {
+    "ori": "[*PlayerTalent.Name.9501*]Lv2",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9501*]Lv2[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9501(道學 Lv2) | 檔名:Z003_道學_02 | Buff/常駐 | [持續效果] 道學設為2 | 天賦原文:道學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z003_3": {
+    "ori": "[*PlayerTalent.Name.9501*]Lv3",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9501*]Lv3[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9501(道學 Lv3) | 檔名:Z003_道學_03 | Buff/常駐 | [持續效果] 道學設為3 | 天賦原文:道學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z003_4": {
+    "ori": "[*PlayerTalent.Name.9501*]Lv4",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9501*]Lv4[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9501(道學 Lv4) | 檔名:Z003_道學_04 | Buff/常駐 | [持續效果] 道學設為4 | 天賦原文:道學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z003_5": {
+    "ori": "[*PlayerTalent.Name.9501*]Lv5",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9501*]Lv5[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9501(道學 Lv5) | 檔名:Z003_道學_05 | Buff/常駐 | [持續效果] 道學設為5 | 天賦原文:道學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z003_6": {
+    "ori": "[*PlayerTalent.Name.9501*]Lv6",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9501*]Lv6[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9501(道學 Lv6) | 檔名:Z003_道學_06 | Buff/常駐 | [持續效果] 道學設為6 | 天賦原文:道學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z003_7": {
+    "ori": "[*PlayerTalent.Name.9501*]Lv7",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9501*]Lv7[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9501(道學 Lv7) | 檔名:Z003_道學_07 | Buff/常駐 | [持續效果] 道學設為7 | 天賦原文:道學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z003_8": {
+    "ori": "[*PlayerTalent.Name.9501*]Lv8",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9501*]Lv8[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9501(道學 Lv8) | 檔名:Z003_道學_08 | Buff/常駐 | [持續效果] 道學設為8 | 天賦原文:道學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z003_9": {
+    "ori": "[*PlayerTalent.Name.9501*]Lv9",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9501*]Lv9[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9501(道學 Lv9) | 檔名:Z003_道學_09 | Buff/常駐 | [持續效果] 道學設為9 | 天賦原文:道學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z004_1": {
+    "ori": "[*PlayerTalent.Name.9502*]Lv1",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9502*]Lv1[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9502(佛學 Lv1) | 檔名:Z004_佛學_01 | Buff/常駐 | [持續效果] 釋學設為1 | 天賦原文:佛學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z004_2": {
+    "ori": "[*PlayerTalent.Name.9502*]Lv2",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9502*]Lv2[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9502(佛學 Lv2) | 檔名:Z004_佛學_02 | Buff/常駐 | [持續效果] 釋學設為2 | 天賦原文:佛學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z004_3": {
+    "ori": "[*PlayerTalent.Name.9502*]Lv3",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9502*]Lv3[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9502(佛學 Lv3) | 檔名:Z004_佛學_03 | Buff/常駐 | [持續效果] 釋學設為3 | 天賦原文:佛學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z004_4": {
+    "ori": "[*PlayerTalent.Name.9502*]Lv4",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9502*]Lv4[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9502(佛學 Lv4) | 檔名:Z004_佛學_04 | Buff/常駐 | [持續效果] 釋學設為4 | 天賦原文:佛學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z004_5": {
+    "ori": "[*PlayerTalent.Name.9502*]Lv5",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9502*]Lv5[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9502(佛學 Lv5) | 檔名:Z004_佛學_05 | Buff/常駐 | [持續效果] 釋學設為5 | 天賦原文:佛學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z004_6": {
+    "ori": "[*PlayerTalent.Name.9502*]Lv6",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9502*]Lv6[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9502(佛學 Lv6) | 檔名:Z004_佛學_06 | Buff/常駐 | [持續效果] 釋學設為6 | 天賦原文:佛學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z004_7": {
+    "ori": "[*PlayerTalent.Name.9502*]Lv7",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9502*]Lv7[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9502(佛學 Lv7) | 檔名:Z004_佛學_07 | Buff/常駐 | [持續效果] 釋學設為7 | 天賦原文:佛學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z004_8": {
+    "ori": "[*PlayerTalent.Name.9502*]Lv8",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9502*]Lv8[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9502(佛學 Lv8) | 檔名:Z004_佛學_08 | Buff/常駐 | [持續效果] 釋學設為8 | 天賦原文:佛學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z004_9": {
+    "ori": "[*PlayerTalent.Name.9502*]Lv9",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9502*]Lv9[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9502(佛學 Lv9) | 檔名:Z004_佛學_09 | Buff/常駐 | [持續效果] 釋學設為9 | 天賦原文:佛學精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z005_1": {
+    "ori": "[*PlayerTalent.Name.9503*]Lv1",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9503*]Lv1[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9503(形意拳 Lv1) | 檔名:Z005_形意拳_01 | Buff/常駐 | [持續效果] 形意拳設為1 | 天賦原文:形意拳精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z005_2": {
+    "ori": "[*PlayerTalent.Name.9503*]Lv2",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9503*]Lv2[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9503(形意拳 Lv2) | 檔名:Z005_形意拳_02 | Buff/常駐 | [持續效果] 形意拳設為2 | 天賦原文:形意拳精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z005_3": {
+    "ori": "[*PlayerTalent.Name.9503*]Lv3",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9503*]Lv3[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9503(形意拳 Lv3) | 檔名:Z005_形意拳_03 | Buff/常駐 | [持續效果] 形意拳設為3 | 天賦原文:形意拳精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z005_4": {
+    "ori": "[*PlayerTalent.Name.9503*]Lv4",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9503*]Lv4[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9503(形意拳 Lv4) | 檔名:Z005_形意拳_04 | Buff/常駐 | [持續效果] 形意拳設為4 | 天賦原文:形意拳精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z005_5": {
+    "ori": "[*PlayerTalent.Name.9503*]Lv5",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9503*]Lv5[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9503(形意拳 Lv5) | 檔名:Z005_形意拳_05 | Buff/常駐 | [持續效果] 形意拳設為5 | 天賦原文:形意拳精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z005_6": {
+    "ori": "[*PlayerTalent.Name.9503*]Lv6",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9503*]Lv6[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9503(形意拳 Lv6) | 檔名:Z005_形意拳_06 | Buff/常駐 | [持續效果] 形意拳設為6 | 天賦原文:形意拳精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z005_7": {
+    "ori": "[*PlayerTalent.Name.9503*]Lv7",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9503*]Lv7[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9503(形意拳 Lv7) | 檔名:Z005_形意拳_07 | Buff/常駐 | [持續效果] 形意拳設為7 | 天賦原文:形意拳精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z005_8": {
+    "ori": "[*PlayerTalent.Name.9503*]Lv8",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9503*]Lv8[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9503(形意拳 Lv8) | 檔名:Z005_形意拳_08 | Buff/常駐 | [持續效果] 形意拳設為8 | 天賦原文:形意拳精通",
+    "desc": "",
+    "keywords": ""
+  },
+  "Z005_9": {
+    "ori": "[*PlayerTalent.Name.9503*]Lv9",
+    "oriDesc": "[*EffectText.HiddenEffect*] [*Label.Talent,9503*]Lv9[*EffectText.ResidentEffect*]",
+    "name": "",
+    "ref": "對應天賦 9503(形意拳 Lv9) | 檔名:Z005_形意拳_09 | Buff/常駐 | [持續效果] 形意拳設為9 | 天賦原文:形意拳精通",
+    "desc": "",
+    "keywords": ""
+  }
+}

@@ -31,7 +31,9 @@ export async function parseFlag() {
         for (const key in flagItem.value ?? {}) {
           valueName[key] = `[*Flag.${id}.${index}.${key}*]`;
         }
-        result[id].data.push({ script: flagItem.script, value: valueName, type: flagItem.type });
+        const item = { script: flagItem.script, value: valueName, type: flagItem.type };
+        if (flagItem.effect?.length) item.effect = flagItem.effect;
+        result[id].data.push(item);
       });
 
       // 無客製化則使用基本資料

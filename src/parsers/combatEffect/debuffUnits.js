@@ -4,12 +4,12 @@ import { handleFlagStatement } from '../../core/expression.js';
 import { charTerm, formatPct, formatPctVal, formatSigned } from './common.js';
 
 // Factory: 封鎖特定指令 (D_Action_002/004/007/008/010)
-function makeBlockActionHandler(actionKey) {
+function makeBlockActionHandler(actionKeyName) {
   return (data, ctx) => {
     ctx.addNode('Passive', {
       form: 'effect',
       type: 'Action',
-      text: `${charTerm(data._type ?? '我方')}[*EffectText.BlockAction*][*CombatAction.${actionKey}*]`
+      text: `${charTerm(data._type ?? '我方')}[*EffectText.BlockAction,CombatAction.${actionKeyName}*]`
     });
   };
 }
@@ -78,12 +78,10 @@ export const DEBUFF_UNIT_HANDLERS = {
     const relName = data._data?._name ?? '';
     const charId = relName.toLowerCase().replace(REGEX_RELATIONSHIP, '$1');
     if (charId) ctx.addRel('pre', { Character: [charId] });
-    const relLabel = charId ? `[*Label.Relationship,${charId}*]` : '[*PlayerStat.relationship*]';
-    ctx.addNode('Passive', {
-      form: 'effect',
-      type: 'Damage',
-      text: `[*EffectText.AccordingTo*]${relLabel}×${formatPct(data._rate ?? 0)}[*EffectText.Decrease*][*EffectText.Damage*]`
-    });
+    const text = charId
+      ? `[*EffectText.ScaleRelationDecrease,${charId},${formatPct(data._rate ?? 0)},EffectText.Damage*]`
+      : `[*EffectText.ScaleDecrease,PlayerStat.relationship,${formatPct(data._rate ?? 0)},EffectText.Damage*]`;
+    ctx.addNode('Passive', { form: 'effect', type: 'Damage', text });
   },
 
   // === D_Defence ===
@@ -100,7 +98,7 @@ export const DEBUFF_UNIT_HANDLERS = {
     ctx.addNode('BeforeAction', {
       form: 'effect',
       type: 'Damage',
-      text: `${charTerm(data._type ?? '我方')}[*EffectText.Lose*]${formatPct(data._rate)}[*CombatStat.cur-hp*]`
+      text: `${charTerm(data._type ?? '我方')}[*EffectText.Lose,${formatPct(data._rate)},CombatStat.cur-hp*]`
     });
   },
 
@@ -109,7 +107,7 @@ export const DEBUFF_UNIT_HANDLERS = {
     ctx.addNode('BeforeAction', {
       form: 'effect',
       type: 'Damage',
-      text: `[*EffectText.Lose*]${formatPct(data._rate)}[*CombatStat.cur-sp*]`
+      text: `[*EffectText.Lose,${formatPct(data._rate)},CombatStat.cur-sp*]`
     });
   },
 

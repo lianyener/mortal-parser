@@ -15,6 +15,7 @@ export async function parseLocalization() {
   const [
     battleName,
     combatName,
+    effectName,
     combatCustom,
     triggerCustom,
     missionCustom,
@@ -33,6 +34,7 @@ export async function parseLocalization() {
   ] = await Promise.all([
     getDataJson('battleName'),
     getDataJson('combatName'),
+    getDataJson('effectName'),
     getDataJson('combatCustom'),
     getDataJson('triggerCustom'),
     getDataJson('missionCustom'),
@@ -113,6 +115,18 @@ export async function parseLocalization() {
   assignEntityMeta(zhtw.Script, scriptName);
   assignEntityMeta(zhtw.Mission, missionName.mission);
   assignEntityMeta(zhtw.Trigger, missionName.trigger);
+
+  // 補齊決鬥效果缺漏名稱與描述 (來自 Data/custom/effectName.json)
+  for (const [key, item] of Object.entries(effectName ?? {})) {
+    const finalName = item.name || item.ori;
+    const finalDesc = item.desc || item.oriDesc;
+    if (finalName && (item.name || !zhtw.CombatSkill.Name[key])) zhtw.CombatSkill.Name[key] = finalName;
+    if (finalDesc && (item.desc || !zhtw.CombatSkill.Desc[key])) zhtw.CombatSkill.Desc[key] = finalDesc;
+    if (item.keywords) {
+      zhtw.CombatSkill.Keywords ??= {};
+      zhtw.CombatSkill.Keywords[key] = item.keywords;
+    }
+  }
 
   assignRemarks(zhtw.Trigger, triggerCustom);
   assignRemarks(zhtw.Mission, missionCustom);

@@ -108,10 +108,10 @@ export function handleFlagStatement(flagId, val, script, symbol = '=', isEffect 
     // 通用設定
     formatFlag(flagItems[0], 0);
 
-    // 確認劇本特殊設定
+    // 確認劇本特殊設定（含 script 與選填 effect）
     if (script) {
       for (let i = 0; i < flagItems.length; i++) {
-        if (flagItems[i].script.includes(script)) {
+        if (flagItems[i].script?.includes(script) || flagItems[i].effect?.includes(script)) {
           formatFlag(flagItems[i], i);
           break;
         }

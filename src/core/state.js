@@ -35,7 +35,7 @@ export const CACHE = {
   END: {},
   ACHIEVEMENT: {},
   CHARACTER: {},
-  TERM: { COMBAT_SKILL: {}, CHARACTER: {}, TEAM: {} }
+  TERM: { COMBAT_SKILL: {}, COMBAT_SKILL_DESC: {}, TALENT_NAME: {}, TALENT_DESC: {}, CHARACTER: {}, TEAM: {} }
 };
 export const CACHE_FULFILL = {
   MISC: false,
